@@ -156,6 +156,7 @@ if (isset($_POST['guardarEdicao'])) {
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Page Title</title>
     <link rel='stylesheet' href='../css/cadatroDefabricante.css'>
+    <link rel="stylesheet" href="../css/mensagens.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 

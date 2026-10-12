@@ -5,6 +5,7 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../auth/auth.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
+require_once __DIR__ . '/../../auth/mensagens.php';
 
 require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../model/usuario.php';
@@ -41,6 +42,8 @@ if (
         }
     }
 }
+
+
 $q = trim($_GET['q'] ?? '');
 $usuarios = ($q !== '') ? $controllerUsuario->pesquisar($q) : $controllerUsuario->listar();
 
@@ -71,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmarApagar'])) {
 
     if ($id && $id > 0) {
         if ($controllerUsuario->remover($id)) {
+
             header('Location: painelADM.php?apagado=1');
             exit;
         }
@@ -94,42 +98,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['guardarEdicao'])) {
     $codigoPerfil = filter_input(INPUT_POST, 'codigoPerfil', FILTER_VALIDATE_INT);
 
 
-    if (
-        $id && $id > 0 &&
-        $nome !== '' &&
-        $apelido !== '' &&
-        $username !== '' &&
-        $email !== '' &&
-        $genero !== '' &&
-        $estadoCivil && $estadoCivil > 0 &&
-        $codigoPerfil && $codigoPerfil > 0
-    ) {
+    if ($id && $id > 0 && $nome !== '' && $apelido !== '' && $username !== '' && $email !== '' && $genero !== '' && $estadoCivil && $estadoCivil > 0 && $codigoPerfil && $codigoPerfil > 0) {
         // Não alterar a senha através deste formulário.
         $usuarioAtual = $controllerUsuario->encontrarId($id);
 
         if ($usuarioAtual) {
-            $usuario = new usuario(
-                $id,
-                $nome,
-                $apelido,
-                $username,
-                $email,
-                $estadoCivil,
-                $usuarioAtual->getNomePerfil(),
-                $usuarioAtual->getNomeEstadoCivil(),
-                $genero,
-                $bilhete,
-                $contacto,
-                '',
-                $codigoPerfil,
-                $usuarioAtual->getPrimeiroAcesso()
-            );
+            $usuario = new usuario($id, $nome, $apelido, $username, $email, $estadoCivil, $usuarioAtual->getNomePerfil(), $usuarioAtual->getNomeEstadoCivil(), $genero, $bilhete, $contacto, '', $codigoPerfil, $usuarioAtual->getPrimeiroAcesso());
 
             if ($controllerUsuario->editar($usuario)) {
                 header('Location: painelADM.php?editado=1');
                 exit;
             }
-
             $erro = 'Não foi possível guardar as alterações.';
         } else {
             $erro = 'O utilizador selecionado não foi encontrado.';
@@ -176,6 +155,7 @@ switch ($codigoPerfil) {
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Page Title</title>
     <link rel='stylesheet' href='../css/painelADM.css'>
+    <link rel="stylesheet" href="../css/mensagens.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
@@ -483,17 +463,8 @@ switch ($codigoPerfil) {
                             <div class="campo-modal">
                                 <label for="genero">Género</label>
 
-                                <select name="genero" id="genero" required>
-                                    <option value="Masculino"
-                                        <?= $usuarioEditar->getGenero() === 'Masculino' ? 'selected' : '' ?>>
-                                        Masculino
-                                    </option>
+                                <input type="genero" name="genero" value="<?= htmlspecialchars($usuarioEditar->getGenero(), ENT_QUOTES, 'UTF-8') ?>" disabled>
 
-                                    <option value="Feminino"
-                                        <?= $usuarioEditar->getGenero() === 'Feminino' ? 'selected' : '' ?>>
-                                        Feminino
-                                    </option>
-                                </select>
                             </div>
 
                             <div class="campo-modal">

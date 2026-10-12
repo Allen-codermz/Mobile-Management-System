@@ -210,9 +210,8 @@ foreach ($continentes as $itemContinente) {
     <title>Continentes | Gestão de Celulares</title>
 
     <link rel="stylesheet" href="../css/cadastroDeCor.css">
-
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="../css/mensagens.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
@@ -432,7 +431,7 @@ foreach ($continentes as $itemContinente) {
                                 <i class="fa-solid fa-xmark"></i>
                                 Limpar
                             </a>
-                            
+
                         <?php endif; ?>
 
                     </form>
@@ -625,89 +624,84 @@ foreach ($continentes as $itemContinente) {
 
             <?php endif; ?>
 
-            
-<?php if ($continenteEditar !== null): ?>
 
-    <div class="modal-overlay">
+            <?php if ($continenteEditar !== null): ?>
 
-        <div class="modal">
+                <div class="modal-overlay">
 
-            <div class="modal-header">
+                    <div class="modal">
 
-                <div>
-                    <h2>Editar continente</h2>
-                    <p>Altere o nome do continente abaixo.</p>
+                        <div class="modal-header">
+
+                            <div>
+                                <h2>Editar continente</h2>
+                                <p>Altere o nome do continente abaixo.</p>
+                            </div>
+
+                            <a
+                                href="cadastroDeContinente.php"
+                                class="modal-fechar"
+                                aria-label="Fechar">
+                                <i class="fa-solid fa-xmark"></i>
+                            </a>
+
+                        </div>
+
+                        <form method="post" class="formulario-modal">
+
+                            <div class="campo-modal">
+
+                                <label for="continenteEditar">
+                                    ID
+                                </label>
+                                <input
+                                    type="text"
+                                    name="id"
+                                    value="<?= $continenteEditar->getcodigoContinente() ?> "
+                                    disabled>
+                            </div>
+
+                            <div class="campo-modal">
+
+                                <label for="continenteEditar">
+                                    Nome do continente
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="continenteEditar"
+                                    name="continente"
+                                    value="<?= htmlspecialchars($continenteEditar->getnome()) ?>"
+                                    maxlength="100"
+                                    required>
+
+                            </div>
+
+                            <div class="modal-acoes">
+
+                                <a
+                                    href="cadastroDeContinente.php"
+                                    class="btn-cancelarr">
+                                    Cancelar
+                                </a>
+
+                                <button
+                                    type="submit"
+                                    name="guardarEdicao"
+                                    class="btn-guardar">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    Guardar alterações
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
                 </div>
 
-                <a
-                    href="cadastroDeContinente.php"
-                    class="modal-fechar"
-                    aria-label="Fechar"
-                >
-                    <i class="fa-solid fa-xmark"></i>
-                </a>
-
-            </div>
-
-            <form method="post" class="formulario-modal">
-
-             <div class="campo-modal">
-
-             <label for="continenteEditar">
-                        ID
-                    </label>
-                <input
-                    type="text"
-                    name="id"
-                    value="<?= $continenteEditar->getcodigoContinente() ?> "
-                    disabled
-                >
-             </div>
-
-                <div class="campo-modal">
-
-                    <label for="continenteEditar">
-                        Nome do continente
-                    </label>
-
-                    <input
-                        type="text"
-                        id="continenteEditar"
-                        name="continente"
-                        value="<?= htmlspecialchars($continenteEditar->getnome()) ?>"
-                        maxlength="100"
-                        required
-                    >
-
-                </div>
-
-                <div class="modal-acoes">
-
-                    <a
-                        href="cadastroDeContinente.php"
-                        class="btn-cancelarr"
-                    >
-                        Cancelar
-                    </a>
-
-                    <button
-                        type="submit"
-                        name="guardarEdicao"
-                        class="btn-guardar"
-                    >
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        Guardar alterações
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-<?php endif; ?>
+            <?php endif; ?>
 
 
 

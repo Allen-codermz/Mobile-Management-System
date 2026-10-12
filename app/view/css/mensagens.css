@@ -1,0 +1,29 @@
+.mensagem {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.mensagem i { margin-top: 2px; }
+
+.mensagem-sucesso { background: #EEF5EF; border-color: #7A9E7E; color: #3F6244; }
+.mensagem-erro    { background: #FBEFEC; border-color: #C47B6D; color: #8E4437; }
+.mensagem-aviso   { background: #FFF6E5; border-color: #D9A441; color: #8A6416; }
+
+/* aviso de bloqueio dentro do modal de apagar */
+.modal-aviso-erro {
+    background: #FBEFEC;
+    border: 1px solid #C47B6D;
+    color: #8E4437;
+}
+
+.btn-confirmar-apagar:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}

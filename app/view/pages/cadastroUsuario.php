@@ -1,4 +1,9 @@
 <?php
+
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+require_once __DIR__ . '/../../auth/log.php';
+
 require_once __DIR__ . '/../../auth/auth.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
 
@@ -38,6 +43,8 @@ if (isset($_POST['criar'])) {
         $usuario = new usuario(null, $nome, $apelido, $username, $email, $estadoCivil, null, null, $genero, $bilhete, $contacto, '', $codigoPerfil, null);
         $resultado = $usuarioController->criar($usuario);
         if ($resultado) {
+            registrarLog("CRIAR", "Criou o usuario: " . $nome ." " .$apelido);
+            header("Location: cadastroUsuario.php");
             $sucesso = "Usuário criado com sucesso!";
         } else {
             $erro = "Não foi possível criar o usuário.";
