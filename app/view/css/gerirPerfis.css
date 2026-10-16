@@ -1,0 +1,353 @@
+
+/* LISTAGEM DE PERFIS */
+
+.perfis-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.perfil-card {
+    min-width: 0;
+    padding: 22px;
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(74, 59, 50, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.perfil-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 24px rgba(74, 59, 50, 0.08);
+}
+
+.perfil-card-topo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.perfil-icone {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: var(--bege);
+    color: var(--castanho);
+    font-size: 20px;
+}
+
+.perfil-identificacao {
+    min-width: 0;
+}
+
+.perfil-identificacao h3 {
+    margin: 0 0 6px;
+    color: var(--texto);
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.perfil-codigo {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.perfil-estatisticas {
+    margin-top: 22px;
+    padding: 13px 0;
+    border-top: 1px solid var(--borda);
+    border-bottom: 1px solid var(--borda);
+}
+
+.perfil-estatistica {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.perfil-estatistica i {
+    color: var(--castanho);
+}
+
+.perfil-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.perfil-acoes a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.perfil-acoes .btn-editar:hover {
+    background: var(--castanho);
+    color: #FFFFFF;
+}
+
+.perfil-acoes .btn-apagar:hover {
+    background: var(--perigo);
+    color: #FFFFFF;
+}
+
+.perfis-vazio {
+    grid-column: 1 / -1;
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--texto-secundario);
+}
+
+.perfis-vazio > i {
+    margin-bottom: 16px;
+    color: var(--castanho-claro);
+    font-size: 38px;
+}
+
+.perfis-vazio h3 {
+    margin: 0 0 8px;
+    color: var(--texto);
+}
+
+.perfis-vazio p {
+    margin: 0;
+    font-size: 13px;
+}
+
+
+/* MODAIS */
+
+.modal-perfil {
+    max-width: 680px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.modal-perfil form {
+    min-width: 0;
+}
+
+.modal-perfil .campo-modal input {
+    background: var(--branco);
+}
+
+.permissoes-titulo {
+    margin: 24px 0 14px;
+}
+
+.permissoes-titulo h3 {
+    margin: 0 0 6px;
+    color: var(--texto);
+    font-size: 16px;
+}
+
+.permissoes-titulo p {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.permissoes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.permissao-modulo {
+    padding: 16px;
+    background: #FFFEFC;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.permissao-modulo h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 13px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--borda);
+    color: var(--castanho-escuro);
+    font-size: 14px;
+    text-transform: capitalize;
+}
+
+.permissao-modulo h4 i {
+    color: var(--castanho);
+}
+
+.permissao-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.permissao-item:hover {
+    background: var(--bege);
+}
+
+.permissao-item + .permissao-item {
+    margin-top: 3px;
+}
+
+.permissao-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    margin: 2px 0 0;
+    accent-color: var(--castanho);
+    cursor: pointer;
+}
+
+.permissao-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.permissao-texto strong {
+    color: var(--texto);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.permissao-texto small {
+    color: var(--texto-secundario);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.btn-acao-perfil {
+    background: var(--castanho);
+    white-space: nowrap;
+}
+
+.btn-acao-perfil:hover {
+    background: var(--castanho-escuro);
+    opacity: 1;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+    .main {
+        padding-right: 25px;
+        padding-left: 25px;
+    }
+
+    .perfis-lista {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .main {
+        padding: 24px 14px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .page-header h1 {
+        font-size: 26px;
+    }
+
+    .logs-container {
+        padding: 20px 14px;
+    }
+
+    .logs-header {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .modal-overlay {
+        padding: 10px;
+        align-items: flex-start;
+        overflow-y: auto;
+    }
+
+    .modal {
+        margin: auto 0;
+        padding: 18px;
+    }
+
+    .modal-perfil {
+        max-height: none;
+    }
+
+    .modal-acoes {
+        flex-wrap: wrap;
+    }
+
+    .permissao-modulo {
+        padding: 12px;
+    }
+
+    .perfil-card {
+        padding: 17px;
+    }
+}
+
+
+.mensagem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.mensagem-sucesso {
+    background-color: #EEF5EF;
+    color: #3F6244;
+    border-color: #C8DDCA;
+}
+
+.mensagem-erro {
+    background-color: #FBEFEC;
+    color: #8E4437;
+    border-color: #E8C7C0;
+}
+
+.mensagem-aviso {
+    background-color: #FFF6E5;
+    color: #8A6416;
+    border-color: #EBD9AC;
+}
+
+.mensagem i {
+    font-size: 18px;
+}

@@ -5,11 +5,13 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+
+require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
+
 
 require_once __DIR__ . '/../../model/pais.php';
 require_once __DIR__ . '/../../controller/ControllerPais.php';
-require_once __DIR__ . '/../../config/conexao.php';
 
 
 $nomeUsuario = $_SESSION['nome'];
@@ -42,9 +44,7 @@ $tipoMensagem = '';
 
 // CREATE
 if (isset($_POST['salvar'])) {
-
-    if (podeAdicionar()) {
-
+    if (podeAdicionar('paises.criar')) {
         $nome = trim($_POST['pais'] ?? '');
         $codigoContinente = (int) ($_POST['codigoContinente'] ?? 0);
 
@@ -79,28 +79,21 @@ if (isset($_POST['salvar'])) {
 
 // UPDATE
 if (isset($_POST['guardarEdicao'])) {
-
-    if (podeEditar()) {
-
+    if (podeEditar('paises.editar')) {
         $id = (int) ($_POST['id'] ?? 0);
         $nome = trim($_POST['pais'] ?? '');
         $codigoContinente = (int) ($_POST['codigoContinente'] ?? 0);
-
         if ($id > 0 && $nome !== '' && $codigoContinente > 0) {
-
             $pais = new ModelPais(
                 $id,
                 $nome,
                 $codigoContinente
             );
-
             if ($paisController->editar($pais)) {
-
                 registrarLog(
                     "EDITAR",
                     "Editou o país: " . $nome
                 );
-
                 header("Location: cadastroDePais.php?sucesso=editado");
                 exit;
             } else {
@@ -118,7 +111,7 @@ if (isset($_POST['guardarEdicao'])) {
 // DELETE
 if (isset($_POST['apagar'])) {
 
-    if (podeApagar()) {
+    if (podeApagar('paises.apagar')) {
 
         $id = (int) ($_POST['id'] ?? 0);
         $paisApagar = $paisController->encontraId($id);
@@ -190,7 +183,7 @@ foreach ($paises as $itemPais) {
 // País selecionado para edição
 $paisEditar = null;
 
-if (isset($_GET['editar'], $_GET['id']) && podeEditar()) {
+if (isset($_GET['editar'], $_GET['id']) && podeEditar('paises.editar')) {
     $paisEditar = $paisController->encontraId(
         (int) $_GET['id']
     );
@@ -200,7 +193,7 @@ if (isset($_GET['editar'], $_GET['id']) && podeEditar()) {
 // País selecionado para eliminação
 $paisSelecionado = null;
 
-if (isset($_GET['apagar'], $_GET['id']) && podeApagar()) {
+if (isset($_GET['apagar'], $_GET['id']) && podeApagar('paises.apagar')) {
     $paisSelecionado = $paisController->encontraId(
         (int) $_GET['id']
     );
@@ -366,19 +359,10 @@ if (isset($_GET['apagar'], $_GET['id']) && podeApagar()) {
 
 
                         <div class="campo">
-
                             <label for="pais">Nome do país</label>
-
                             <div class="input-wrapper">
                                 <i class="fa-solid fa-location-dot"></i>
-
-                                <input
-                                    type="text"
-                                    id="pais"
-                                    name="pais"
-                                    placeholder="Ex: Moçambique"
-                                    maxlength="100"
-                                    required>
+                                <input type="text" id="pais" name="pais" placeholder="Ex: Moçambique" maxlength="100" required>
                             </div>
 
                         </div>
@@ -395,7 +379,7 @@ if (isset($_GET['apagar'], $_GET['id']) && podeApagar()) {
                             Limpar
                         </a>
 
-                        <?php if (podeAdicionar()): ?>
+                        <?php if (podeAdicionar('paises.criar')): ?>
                             <button type="submit" name="salvar" class="btn-guardar">
                                 <i class="fa-solid fa-plus"></i>
                                 Adicionar país
@@ -419,12 +403,7 @@ if (isset($_GET['apagar'], $_GET['id']) && podeApagar()) {
                         <div class="pesquisa-campo">
                             <i class="fa-solid fa-magnifying-glass"></i>
 
-                            <input
-                                type="text"
-                                name="q"
-                                placeholder="Pesquisar país ou continente..."
-                                autocomplete="off"
-                                value="<?= htmlspecialchars($pesquisa) ?>">
+                            <input type="text" name="q" placeholder="Pesquisar país ou continente..." autocomplete="off" value="<?= htmlspecialchars($pesquisa) ?>">
                         </div>
 
                         <button type="submit" class="btn-pesquisar">
@@ -481,7 +460,7 @@ if (isset($_GET['apagar'], $_GET['id']) && podeApagar()) {
                                         <td>
                                             <div class="acoes">
 
-                                                <?php if (podeEditar()): ?>
+                                                <?php if (podeEditar('paises.editar')): ?>
                                                     <form method="get">
                                                         <input
                                                             type="hidden"
@@ -500,7 +479,7 @@ if (isset($_GET['apagar'], $_GET['id']) && podeApagar()) {
                                                 <?php endif; ?>
 
 
-                                                <?php if (podeApagar()): ?>
+                                                <?php if (podeApagar('paises.apagar')): ?>
                                                     <form method="get">
                                                         <input
                                                             type="hidden"

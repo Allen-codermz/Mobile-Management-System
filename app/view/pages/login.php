@@ -51,6 +51,14 @@ if (isset($_POST['login'])) {
 }
 ?>
 
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
+
+?>
+
 <!DOCTYPE html>
 <html lang='en'>
 

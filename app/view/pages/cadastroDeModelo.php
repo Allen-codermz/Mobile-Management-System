@@ -6,10 +6,15 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+
+require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
+
 include_once __DIR__ . '/../../model/modelo.php';
 include_once __DIR__ . '/../../controller/ControllerModelo.php';
-include_once __DIR__ . '/../../config/conexao.php';
+
+exigirPermissao('modelos.listar');
+
 
 $nomeUsuario = $_SESSION['nome'];
 $apelidoUsuario = $_SESSION['apelido'];
@@ -44,62 +49,66 @@ $marcas = $modeloController->listarMarcas();
 
 
 if (isset($_POST['salvar'])) {
-    if (isset($_POST["nome"]) && isset($_POST["codigoMarca"])) {
-        $nome = $_POST["nome"];
-        $codigoMarca = $_POST["codigoMarca"];
-        $modelo = new modelo(null, $nome, $codigoMarca, null);
-        $result = $modeloController->criar($modelo);
-        if ($result) {
-            registrarLog("CRIAR", "Criou o Modelo: " . $nome);
-            header("Location: cadastroDeModelo.php");
-            exit;
-        } else {
-            echo "
+    if (podeAdicionar('modelos.criar')) {
+        if (isset($_POST["nome"]) && isset($_POST["codigoMarca"])) {
+            $nome = $_POST["nome"];
+            $codigoMarca = $_POST["codigoMarca"];
+            $modelo = new modelo(null, $nome, $codigoMarca, null);
+            $result = $modeloController->criar($modelo);
+            if ($result) {
+                registrarLog("CRIAR", "Criou o Modelo: " . $nome);
+                header("Location: cadastroDeModelo.php");
+                exit;
+            } else {
+                echo "
             <div class='mensagem-erro'>
                 Marca não registada!
             </div>";
+            }
+            $modelos = $modeloController->listar();
         }
-        $modelos = $modeloController->listar();
     }
 }
 
 
 // APAGAR MODELO
 if (isset($_POST['apagar'])) {
-    $id = (int) $_POST['id'];
+    if (podeApagar('modelos.apagar')) {
 
-    // Procurar o modelo antes de o apagar
-    $modeloApagar = $modeloController->encontrarId($id);
+        $id = (int) $_POST['id'];
+        // Procurar o modelo antes de o apagar
+        $modeloApagar = $modeloController->encontrarId($id);
 
-    if ($modeloApagar !== null) {
-        $nomeModelo = $modeloApagar->getNome();
+        if ($modeloApagar !== null) {
+            $nomeModelo = $modeloApagar->getNome();
 
-        if ($modeloController->remover($id)) {
-            registrarLog(
-                "APAGAR",
-                "Apagou o modelo: " . $nomeModelo
-            );
+            if ($modeloController->remover($id)) {
+                registrarLog(
+                    "APAGAR",
+                    "Apagou o modelo: " . $nomeModelo
+                );
 
-            header("Location: cadastroDeModelo.php");
-            exit;
+                header("Location: cadastroDeModelo.php");
+                exit;
+            } else {
+                echo "O modelo não foi apagado.";
+            }
         } else {
-            echo "O modelo não foi apagado.";
+            echo "Modelo não encontrado.";
         }
-    } else {
-        echo "Modelo não encontrado.";
     }
 }
 
 //
 $modeloEditar = null;
 
-if (isset($_GET['editar'], $_GET['id'])) {
+if (isset($_GET['editar'], $_GET['id']) && podeEditar('modelos.editar')) {
     $id = (int) $_GET['id'];
     $modeloEditar = $modeloController->encontrarId($id);
 }
 
 $modeloSelecionado = null;
-if (isset($_GET['apagar']) && isset($_GET['id'])) {
+if (isset($_GET['apagar']) && isset($_GET['id']) && podeApagar('modelos.apagar')) {
     $id = $_GET['id'];
     foreach ($modelos as $modelo) {
         if ($modelo->getCodigoModelo() == $id) {
@@ -112,35 +121,40 @@ if (isset($_GET['apagar']) && isset($_GET['id'])) {
 $modeloFormulario = null;
 
 if (isset($_GET['editar'], $_GET['id'])) {
-    $modeloFormulario = $modeloController->encontrarId(
-        (int) $_GET['id']
-    );
-}
-if (isset($_POST['guardarEdicao'])) {
-    $id = (int) $_POST['id'];
-    $nome = trim($_POST['nome']);
-    $codigoMarca = (int) $_POST['codigoMarca'];
+    if (podeEditar('modelos.editar')) {
 
-    $modelo = new modelo(
-        $id,
-        $nome,
-        $codigoMarca,
-        null
-    );
-
-    $resultado = $modeloController->editar($modelo);
-
-    if ($resultado) {
-        registrarLog(
-            "EDITAR",
-            "Editou o modelo: " . $nome
+        $modeloFormulario = $modeloController->encontrarId(
+            (int) $_GET['id']
         );
+    }
+    if (isset($_POST['guardarEdicao'])) {
+        $id = (int) $_POST['id'];
+        $nome = trim($_POST['nome']);
+        $codigoMarca = (int) $_POST['codigoMarca'];
 
-        header("Location: cadastroDeModelo.php");
-        exit;
+        $modelo = new modelo($id, $nome, $codigoMarca, null);
+
+        $resultado = $modeloController->editar($modelo);
+
+        if ($resultado) {
+            registrarLog(
+                "EDITAR",
+                "Editou o modelo: " . $nome
+            );
+
+            header("Location: cadastroDeModelo.php");
+            exit;
+        }
     }
 }
 
+?>
+
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
 
 ?>
 
@@ -202,6 +216,8 @@ if (isset($_POST['guardarEdicao'])) {
                     <span>Cores</span>
                 </a>
 
+
+
                 <?php if (podeGerirUsuarios()): ?>
                     <a href="../pages/cadastroUsuario.php" class="menu-item">
                         <i class="fa-solid fa-user-gear"></i>
@@ -215,6 +231,7 @@ if (isset($_POST['guardarEdicao'])) {
                         <span>Logs do Sistema</span>
                     </a>
                 <?php endif; ?>
+
 
                 <a href="logout.php" class="menu-item-logout">
                     <i class="fa-solid fa-sign-out-alt"></i>
@@ -281,12 +298,25 @@ if (isset($_POST['guardarEdicao'])) {
                     </div>
 
                     <div class="botoes">
-                        <button type="reset" class="btn-cancelar"> <i class="fa-solid fa-eraser"></i> Limpar </button>
-                        <?php if (isset($modelo)) { ?>
-                            <button type="submit" name="actualizar" class="btn-guardar"> <i class="fa-solid fa-rotate"></i> Actualizar </button>
-                        <?php } else { ?>
-                            <button type="submit" name="salvar" class="btn-guardar"> <i class="fa-solid fa-plus"></i> Adicionar modelo </button>
-                        <?php } ?>
+                        <button type="reset" class="btn-cancelar">
+                            <i class="fa-solid fa-eraser"></i>
+                            Limpar
+                        </button>
+                        <?php if (isset($modelo)): ?>
+                            <?php if (podeEditar('modelos.editar')): ?>
+                                <button type="submit" name="actualizar" class="btn-guardar">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    Actualizar
+                                </button>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php if (podeAdicionar('modelos.criar')): ?>
+                                <button type="submit" name="salvar" class="btn-guardar">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Adicionar modelo
+                                </button>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
                 </form>
             </section>
@@ -326,14 +356,14 @@ if (isset($_POST['guardarEdicao'])) {
                                 foreach ($modelos as $modelo) {
                                     $botaoEditar = "";
                                     $botaoApagar = "";
-                                    if (podeEditar()) {
+                                    if (podeEditar('modelos.editar')) {
                                         $botaoEditar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$modelo->getCodigoModelo()}'>
                                     <button type='submit' name='editar' class='btn-editar'> <i class='fa-solid fa-pen'></i> Editar </button>
                                     </form>";
                                     }
-                                    if (podeApagar()) {
+                                    if (podeApagar('modelos.apagar')) {
                                         $botaoApagar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$modelo->getCodigoModelo()}'>

@@ -4,11 +4,15 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+
+require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
 
-include_once __DIR__ . '/../../model/fabricante.php';
-include_once __DIR__ . '/../../controller/ControllerFabricante.php';
-include_once __DIR__ . '/../../config/conexao.php';
+require_once __DIR__ . '/../../model/fabricante.php';
+require_once __DIR__ . '/../../controller/ControllerFabricante.php';
+
+exigirPermissao('fabricantes.listar');
+
 
 
 $nomeUsuario = $_SESSION['nome'];
@@ -64,48 +68,55 @@ foreach ($fabricantes as $itemFabricante) {
 $paises = array();
 $continetes = $fabricanteController->listarContinentes();
 
-//CREATE
+// CREATE
 if (isset($_POST['salvar'])) {
-    if (isset($_POST["nome"]) && isset($_POST["codigoPais"])) {
-        $nome = $_POST["nome"];
-        $codigoPais = $_POST["codigoPais"];
-        $fabricante = new fabricante(null, $nome, $codigoPais, null, null, null);
-        $result = $fabricanteController->criar($fabricante);
-        if ($result) {
+
+    exigirPermissao('fabricantes.criar');
+    $nome = trim($_POST['nome'] ?? '');
+    $codigoPais = (int) ($_POST['codigoPais'] ?? 0);
+    if ($nome === '' || $codigoPais <= 0) {
+        $_SESSION['mensagem'] = [
+            'tipo' => 'erro',
+            'texto' => 'Preenche todos os campos correctamente.'
+        ];
+    } else {
+        $fabricante = new Fabricante(null, $nome, $codigoPais, null, null, null);
+        if ($fabricanteController->criar($fabricante)) {
             registrarLog("CRIAR", "Criou o fabricante: " . $nome);
-            header("Location: cadastroDeFabricante.php");
-            exit;
+            $_SESSION['mensagem'] = ['tipo' => 'sucesso', 'texto' => 'Fabricante registado com sucesso!'];
         } else {
-            echo "fabricante não registrado";
+            $_SESSION['mensagem'] = ['tipo' => 'erro', 'texto' => 'Não foi possível registar o fabricante. Verifica se já existe.'];
         }
-        $fabricantes = $fabricanteController->listar();
     }
+    header("Location: cadastroDeFabricante.php");
+    exit;
 }
 
 
-
-//DELETE FOR REAL
+// DELETE
 if (isset($_POST['apagar'])) {
-    $id = $_POST['id'];
+    exigirPermissao('fabricantes.apagar');
+    $id = (int) ($_POST['id'] ?? 0);
     $fabricante = $fabricanteController->encontraId($id);
-    if ($fabricanteController->remover($id)) {
+    if ($fabricante && $fabricanteController->remover($id)) {
         registrarLog("APAGAR", "Apagou o fabricante: " . $fabricante->getNome());
-        header("Location: cadastroDeFabricante.php");
-        exit;
+        $_SESSION['mensagem'] = ['tipo' => 'sucesso', 'texto' => 'Fabricante apagado com sucesso!'];
     } else {
-        echo "Fabricante não foi removido";
+        $_SESSION['mensagem'] = ['tipo' => 'erro', 'texto' => 'Não foi possível apagar o fabricante.'];
     }
+    header("Location: cadastroDeFabricante.php");
+    exit;
 }
 
 //
 
 if (isset($_GET['id'])) {
-    $id = $_GET['id'];
-    $fabricante = $fabricanteController->encontraId($id);
-    if ($fabricante) {
+    $id = (int) $_GET['id'];
+    $fabricanteEncontrado = $fabricanteController->encontraId($id);
+    if ($fabricanteEncontrado) {
         $paises = $fabricanteController->listarPaises(
             $conexao,
-            $fabricante->getCodigoContinente()
+            $fabricanteEncontrado->getCodigoContinente()
         );
     }
 }
@@ -116,14 +127,9 @@ if (isset($_GET['codigoContinente'])) {
 }
 
 $fabricanteSelecionado = null;
-if (isset($_GET['apagar']) && isset($_GET['id'])) {
-    $id = $_GET['id'];
-    foreach ($fabricantes as $fabricante) {
-        if ($fabricante->getCodigoFabricante() == $id) {
-            $fabricanteSelecionado = $fabricante;
-            break;
-        }
-    }
+if (isset($_GET['apagar'], $_GET['id'])) {
+    $id = (int) $_GET['id'];
+    $fabricanteSelecionado = $fabricanteController->encontraId($id);
 }
 
 $fabricanteEditar = null;
@@ -132,21 +138,39 @@ if (isset($_GET['editar']) && isset($_GET['id'])) {
     $fabricanteEditar = $fabricanteController->encontraId($id);
 }
 
+
+// UPDATE
 if (isset($_POST['guardarEdicao'])) {
-    $id = $_POST['id'];
-    $nome = $_POST['nome'];
-    $codigoPais = $_POST['codigoPais'];
-    $fabricante = new Fabricante($id, $nome, $codigoPais, null, null, null);
-    $resultado = $fabricanteController->editar($fabricante);
-    if ($resultado) {
-        registrarLog("EDITAR", "Editou o fabricante: " . $nome);
-        header("Location: cadastroDeFabricante.php");
-        exit;
+
+    exigirPermissao('fabricantes.editar');
+    $id = (int) ($_POST['id'] ?? 0);
+    $nome = trim($_POST['nome'] ?? '');
+    $codigoPais = (int) ($_POST['codigoPais'] ?? 0);
+    if ($id <= 0 || $nome === '' || $codigoPais <= 0) {
+        $_SESSION['mensagem'] = ['tipo' => 'erro', 'texto' => 'Dados inválidos. Verifica os campos.'];
+    } else {
+        $fabricante = new Fabricante($id, $nome, $codigoPais, null, null, null);
+        if ($fabricanteController->editar($fabricante)) {
+            registrarLog("EDITAR", "Editou o fabricante: " . $nome);
+            $_SESSION['mensagem'] = ['tipo' => 'sucesso', 'texto' => 'Fabricante actualizado com sucesso!'];
+        } else {
+            $_SESSION['mensagem'] = ['tipo' => 'erro', 'texto' => 'Não foi possível actualizar o fabricante.'];
+        }
     }
+    header("Location: cadastroDeFabricante.php");
+    exit;
 }
 
-?>
 
+
+?>
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
+
+?>
 
 <!DOCTYPE html>
 <html lang='en'>
@@ -244,6 +268,20 @@ if (isset($_POST['guardarEdicao'])) {
                 </div>
             </header>
 
+            <?php if ($mensagem !== null): ?>
+
+                <div class="mensagem mensagem-<?= htmlspecialchars($mensagem['tipo'], ENT_QUOTES, 'UTF-8') ?>" role="status" aria-live="polite">
+                    <?php if ($mensagem['tipo'] === 'sucesso'): ?>
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <?php elseif ($mensagem['tipo'] === 'erro'): ?>
+                        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+                    <?php else: ?>
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <?php endif; ?>
+                    <span> <?= htmlspecialchars($mensagem['texto'], ENT_QUOTES, 'UTF-8') ?> </span>
+                </div>
+            <?php endif; ?>
+
             <section class="formulario-card">
                 <form method="get" class="formulario">
                     <div class="campo">
@@ -272,11 +310,7 @@ if (isset($_POST['guardarEdicao'])) {
                                     <?php foreach ($paises as $pais) { ?>
                                         <option
                                             value="<?= $pais['codigoPais']; ?>"
-                                            <?= isset($fabricante) &&
-                                                $fabricanteEditar->getCodigoPais() == $pais['codigoPais']
-                                                ? 'selected'
-                                                : ''; ?>>
-                                            <?= $pais['pais']; ?>
+                                            <?= isset($fabricante) && $fabricanteEditar->getCodigoPais() == $pais['codigoPais'] ? 'selected' : ''; ?>> <?= $pais['pais']; ?>
                                         </option>
                                     <?php } ?>
                                 </select>
@@ -291,16 +325,26 @@ if (isset($_POST['guardarEdicao'])) {
                         </div>
                     </div>
 
-
-
                     <div class="botoes">
-
-                        <button type="reset" class="btn-cancelar"> <i class="fa-solid fa-eraser"></i> Limpar </button>
-                        <?php if ($fabricanteEditar !== null) { ?>
-                            <button type="submit" name="actualizar" class="btn-guardar"> <i class="fa-solid fa-rotate"></i> Actualizar </button>
-                        <?php } else { ?>
-                            <button type="submit" name="salvar" class="btn-guardar"> <i class="fa-solid fa-plus"></i> Adicionar fabricante </button>
-                        <?php } ?>
+                        <button type="reset" class="btn-cancelar">
+                            <i class="fa-solid fa-eraser"></i>
+                            Limpar
+                        </button>
+                        <?php if (isset($fabricante)): ?>
+                            <?php if (podeEditar('fabricantes.editar')): ?>
+                                <button type="submit" name="actualizar" class="btn-guardar">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    Actualizar
+                                </button>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php if (podeAdicionar('fabricantes.criar')): ?>
+                                <button type="submit" name="salvar" class="btn-guardar">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Adicionar fabricante
+                                </button>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
                 </form>
             </section>
@@ -341,14 +385,14 @@ if (isset($_POST['guardarEdicao'])) {
                                 foreach ($resultados as $fabricante) {
                                     $botaoEditar = "";
                                     $botaoApagar = "";
-                                    if (podeEditar()) {
+                                    if (podeEditar('fabricantes.editar')) {
                                         $botaoEditar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$fabricante->getCodigoFabricante()}'>
                                     <button type='submit' name='editar' class='btn-editar'> <i class='fa-solid fa-pen'></i> Editar </button>
                                     </form>";
                                     }
-                                    if (podeApagar()) {
+                                    if (podeApagar('fabricantes.apagar')) {
                                         $botaoApagar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$fabricante->getCodigoFabricante()}'>

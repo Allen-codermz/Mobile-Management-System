@@ -53,6 +53,14 @@ if (isset($_POST['criar'])) {
 }
 ?>
 
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
+
+?>
+
 
 <!DOCTYPE html>
 <html lang="pt">

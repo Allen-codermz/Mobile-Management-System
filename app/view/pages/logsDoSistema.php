@@ -42,6 +42,14 @@ switch ($codigoPerfil) {
 }
 ?>
 
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
+
+?>
+
 <!DOCTYPE html>
 <html lang="pt">
 
@@ -218,9 +226,7 @@ switch ($codigoPerfil) {
                                                         ) ?>
                                                     </strong>
                                                     <span>
-                                                        @<?= htmlspecialchars(
-                                                                $log->getUsernameUsuario()
-                                                            ) ?>
+                                                        @<?= htmlspecialchars($log->getUsernameUsuario()?? '') ?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -255,7 +261,7 @@ switch ($codigoPerfil) {
                                             <div class="data-hora">
                                                 <strong>
                                                     <?= date(
-                                                        "d/m/Y",
+                                                        "Y-m-d",
                                                         strtotime($log->getDataHora())
                                                     ) ?>
                                                 </strong>

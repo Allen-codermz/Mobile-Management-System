@@ -1,6 +1,5 @@
 <?php
 include_once __DIR__ . '/../model/modelo.php';
-include_once __DIR__ . '/../config/conexao.php';
 
 
 class ControllerModelo

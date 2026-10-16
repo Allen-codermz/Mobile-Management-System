@@ -3,13 +3,13 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
-include_once __DIR__ . '/../../model/celular.php';
-include_once __DIR__ . '/../../controller/ControllerCelular.php';
-include_once __DIR__ . '/../../config/conexao.php';
+
+require_once __DIR__ . '/../../model/celular.php';
+require_once __DIR__ . '/../../controller/ControllerCelular.php';
 
 
 $nomeUsuario = $_SESSION['nome'];
@@ -50,6 +50,7 @@ $cores = $celularController->listarCores();
 
 
 if (isset($_POST['salvar'])) {
+    exigirPermissao('celulares.criar');
     $preco = $_POST['preco'];
     $anoDeFabrico = $_POST['anoDeFabrico'];
     $codigoMarca = $_POST['codigoMarca'];
@@ -72,6 +73,7 @@ if (isset($_POST['salvar'])) {
 
 //DELETE FOR REAL
 if (isset($_POST['apagar'])) {
+    exigirPermissao('celulares.apagar');
     $id = $_POST['id'];
     if ($celularController->remover($id)) {
         header("Location: cadastroDeCelular.php");
@@ -104,7 +106,7 @@ if (isset($_GET['editar']) && isset($_GET['id'])) {
 }
 
 if (isset($_POST['guardarEdicao'])) {
-
+    exigirPermissao('celulares.editar');
     $id = $_POST['id'];
     $preco = $_POST['preco'];
     $anoDeFabrico = $_POST['anoDeFabrico'];
@@ -142,7 +144,6 @@ if (isset($_POST['guardarEdicao'])) {
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Page Title</title>
     <link rel='stylesheet' href='../css/cadastroDeCelular.css'>
-    <link rel="stylesheet" href="../css/mensagens.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
@@ -323,8 +324,25 @@ if (isset($_POST['guardarEdicao'])) {
                         </div>
                     </div>
                     <div class="botoes">
-                        <button type="reset" class="btn-cancelar"> <i class="fa-solid fa-eraser"></i> Limpar </button>
-                        <button type="submit" name="salvar" class="btn-guardar"> <i class="fa-solid fa-plus"></i> Adicionar celular </button>
+                        <button type="reset" class="btn-cancelar">
+                            <i class="fa-solid fa-eraser"></i>
+                            Limpar
+                        </button>
+                        <?php if (isset($celular)): ?>
+                            <?php if (podeEditar('celulares.editar')): ?>
+                                <button type="submit" name="actualizar" class="btn-guardar">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    Actualizar
+                                </button>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php if (podeAdicionar('celulares.criar')): ?>
+                                <button type="submit" name="salvar" class="btn-guardar">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Adicionar celular
+                                </button>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
                 </form>
             </section>
@@ -368,14 +386,14 @@ if (isset($_POST['guardarEdicao'])) {
                                 foreach ($celulares as $celular) {
                                     $botaoEditar = "";
                                     $botaoApagar = "";
-                                    if (podeEditar()) {
+                                    if (podeEditar('celulares.editar')) {
                                         $botaoEditar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$celular->getNumeroDeSerie()}'>
                                     <button type='submit' name='editar' class='btn-editar'> <i class='fa-solid fa-pen'></i> Editar </button>
                                     </form>";
                                     }
-                                    if (podeApagar()) {
+                                    if (podeApagar('celulares.apagar')) {
                                         $botaoApagar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$celular->getNumeroDeSerie()}'>

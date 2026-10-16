@@ -66,23 +66,26 @@ class ControllerFabricante
         return $fabricantes;
     }
 
-    //CREATE
     function criar($fabricante)
     {
-        $sql = "select * from fabricante where fabricante = '{$fabricante->getNome()}' and codigoPais='{$fabricante->getcodigoPais()}' ";
+        $nome = mysqli_real_escape_string($this->conexao,    $fabricante->getNome());
+        $codigoPais = $fabricante->getCodigoPais();
+        $sql = "SELECT * FROM fabricante
+            WHERE fabricante = '$nome'
+            AND codigoPais = '$codigoPais'";
         $result = mysqli_query($this->conexao, $sql);
-        if (mysqli_num_rows($result) > 0) {
-            echo "";
-        } else {
-            $sql = "insert into fabricante values(null,'{$fabricante->getNome()}','{$fabricante->getcodigopais()}')";
-            $result = mysqli_query($this->conexao, $sql);
-            if ($result) {
-                // header('location:index.php');
-            } else {
-                echo "";
-            }
+        if (!$result) {
+            return false;
         }
+        if (mysqli_num_rows($result) > 0) {
+            return false;
+        }
+        $sql = "INSERT INTO fabricante VALUES (NULL, '$nome', '$codigoPais')";
+        return mysqli_query($this->conexao, $sql);
     }
+
+
+
 
     //UPDATE
     function  editar($fabricante)
@@ -120,17 +123,17 @@ class ControllerFabricante
         $result = mysqli_query($this->conexao, $sql);
         if ($result && mysqli_num_rows($result) > 0) {
             $rs = mysqli_fetch_assoc($result);
-            return new fabricante($rs['codigoFabricante'], $rs['fabricante'], $rs['codigoPais'], $rs['pais'], $rs['codigoContinente'],$rs['continente']);
+            return new fabricante($rs['codigoFabricante'], $rs['fabricante'], $rs['codigoPais'], $rs['pais'], $rs['codigoContinente'], $rs['continente']);
         }
         return null;
     }
 
     function pesquisar($termo)
-{
-    $fabricantes = array();
-    $t = mysqli_real_escape_string($this->conexao, $termo);
+    {
+        $fabricantes = array();
+        $t = mysqli_real_escape_string($this->conexao, $termo);
 
-    $sql = "SELECT f.codigoFabricante, f.fabricante, p.codigoPais, p.pais, c.codigoContinente, c.continente
+        $sql = "SELECT f.codigoFabricante, f.fabricante, p.codigoPais, p.pais, c.codigoContinente, c.continente
             FROM fabricante f
             INNER JOIN Pais p ON f.codigoPais = p.codigoPais
             INNER JOIN Continente c ON p.codigoContinente = c.codigoContinente
@@ -138,12 +141,12 @@ class ControllerFabricante
                 OR f.fabricante LIKE '%$t%'
                 OR p.pais LIKE '%$t%'
                 OR c.continente LIKE '%$t%'";
-    $result = mysqli_query($this->conexao, $sql);
-    if ($result) {
-        while ($rs = mysqli_fetch_assoc($result)) {
-            $fabricantes[] = new fabricante($rs["codigoFabricante"], $rs["fabricante"], $rs["codigoPais"], $rs["pais"], $rs["codigoContinente"], $rs["continente"]);
+        $result = mysqli_query($this->conexao, $sql);
+        if ($result) {
+            while ($rs = mysqli_fetch_assoc($result)) {
+                $fabricantes[] = new fabricante($rs["codigoFabricante"], $rs["fabricante"], $rs["codigoPais"], $rs["pais"], $rs["codigoContinente"], $rs["continente"]);
+            }
         }
+        return $fabricantes;
     }
-    return $fabricantes;
-}
 }

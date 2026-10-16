@@ -738,3 +738,66 @@ select {
 .btn-limpar-pesquisa:active {
     transform: translateY(0);
 }
+
+
+.mensagem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.mensagem-sucesso {
+    background-color: #EEF5EF;
+    color: #3F6244;
+    border-color: #C8DDCA;
+}
+
+.mensagem-erro {
+    background-color: #FBEFEC;
+    color: #8E4437;
+    border-color: #E8C7C0;
+}
+
+.mensagem-aviso {
+    background-color: #FFF6E5;
+    color: #8A6416;
+    border-color: #EBD9AC;
+}
+
+.mensagem i {
+    font-size: 18px;
+}
+
+/* MODAL DE EDIÇÃO DE UTILIZADOR */
+
+.modal-editar-usuario {
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--castanho) var(--bege);
+}
+
+.modal-editar-usuario::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-editar-usuario::-webkit-scrollbar-track {
+    background: var(--bege);
+    border-radius: 10px;
+}
+
+.modal-editar-usuario::-webkit-scrollbar-thumb {
+    background: var(--castanho);
+    border-radius: 10px;
+}
+
+.modal-editar-usuario::-webkit-scrollbar-thumb:hover {
+    background: var(--castanho-escuro);
+}

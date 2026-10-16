@@ -2,14 +2,16 @@
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+
+require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
 
 require_once __DIR__ . '/../../model/continente.php';
 require_once __DIR__ . '/../../controller/ControllerContinente.php';
-require_once __DIR__ . '/../../config/conexao.php';
+
+exigirPermissao('continentes.listar');
 
 
 $nomeUsuario = $_SESSION['nome'];
@@ -47,22 +49,12 @@ $tipoMensagem = '';
 
 // CREATE
 if (isset($_POST['salvar'])) {
-
-    if (podeAdicionar()) {
-
+    if (podeAdicionar('continentes.criar')) {
         $nome = trim($_POST['continente'] ?? '');
-
         if ($nome !== '') {
-
             $continente = new ModelContinente(null, $nome);
-
             if ($continenteController->criar($continente)) {
-
-                registrarLog(
-                    "CRIAR",
-                    "Criou o continente: " . $nome
-                );
-
+                registrarLog("CRIAR", "Criou o continente: " . $nome);
                 header("Location: cadastroDeContinente.php?sucesso=criado");
                 exit;
             } else {
@@ -79,23 +71,13 @@ if (isset($_POST['salvar'])) {
 
 // UPDATE
 if (isset($_POST['guardarEdicao'])) {
-
-    if (podeEditar()) {
-
+    if (podeEditar('continentes.editar')) {
         $id = (int) ($_POST['id'] ?? 0);
         $nome = trim($_POST['continente'] ?? '');
-
         if ($id > 0 && $nome !== '') {
-
             $continente = new ModelContinente($id, $nome);
-
             if ($continenteController->editar($continente)) {
-
-                registrarLog(
-                    "EDITAR",
-                    "Editou o continente: " . $nome
-                );
-
+                registrarLog("EDITAR", "Editou o continente: " . $nome);
                 header("Location: cadastroDeContinente.php?sucesso=editado");
                 exit;
             } else {
@@ -112,21 +94,12 @@ if (isset($_POST['guardarEdicao'])) {
 
 // DELETE
 if (isset($_POST['apagar'])) {
-
-    if (podeApagar()) {
-
+    if (podeApagar('continentes.apagar')) {
         $id = (int) ($_POST['id'] ?? 0);
         $continente = $continenteController->encontraId($id);
-
         if ($continente !== null) {
-
             if ($continenteController->remover($id)) {
-
-                registrarLog(
-                    "APAGAR",
-                    "Apagou o continente: " . $continente->getnome()
-                );
-
+                registrarLog("APAGAR", "Apagou o continente: " . $continente->getnome());
                 header("Location: cadastroDeContinente.php?sucesso=apagado");
                 exit;
             } else {
@@ -140,7 +113,6 @@ if (isset($_POST['apagar'])) {
 
 // Mensagens após redirecionamento
 if (isset($_GET['sucesso'])) {
-
     switch ($_GET['sucesso']) {
         case 'criado':
             $mensagem = "Continente adicionado com sucesso!";
@@ -162,7 +134,7 @@ if (isset($_GET['sucesso'])) {
 // Continente selecionado para edição
 $continenteEditar = null;
 
-if (isset($_GET['editar']) && isset($_GET['id']) && podeEditar()) {
+if (isset($_GET['editar']) && isset($_GET['id']) && podeEditar('continentes.editar')) {
     $continenteEditar = $continenteController->encontraId(
         (int) $_GET['id']
     );
@@ -172,7 +144,7 @@ if (isset($_GET['editar']) && isset($_GET['id']) && podeEditar()) {
 // Continente selecionado para eliminação
 $continenteApagar = null;
 
-if (isset($_GET['apagar']) && isset($_GET['id']) && podeApagar()) {
+if (isset($_GET['apagar']) && isset($_GET['id']) && podeApagar('continentes.apagar')) {
     $continenteApagar = $continenteController->encontraId(
         (int) $_GET['id']
     );
@@ -181,13 +153,9 @@ if (isset($_GET['apagar']) && isset($_GET['id']) && podeApagar()) {
 
 // Pesquisa feita em PHP
 $continentes = $continenteController->listar();
-
 $pesquisa = trim($_GET['q'] ?? '');
-
 $resultados = [];
-
 foreach ($continentes as $itemContinente) {
-
     if (
         $pesquisa === '' ||
         stripos($itemContinente->getnome(), $pesquisa) !== false ||
@@ -215,15 +183,10 @@ foreach ($continentes as $itemContinente) {
 </head>
 
 <body>
-
     <div class="layout">
-
         <aside class="sidebar">
-
             <h3>Gestão de Celulares</h3>
-
             <nav class="menu">
-
                 <a href="../pages/dashboard.php" class="menu-item">
                     <i class="fa-solid fa-house"></i>
                     <span>Dashboard</span>
@@ -248,7 +211,6 @@ foreach ($continentes as $itemContinente) {
                     <i class="fa-solid fa-building"></i>
                     <span>Fabricantes</span>
                 </a>
-
 
                 <a href="../pages/CadastroDeMarca.php" class="menu-item">
                     <i class="fa-solid fa-tag"></i>
@@ -283,9 +245,7 @@ foreach ($continentes as $itemContinente) {
                     <i class="fa-solid fa-sign-out-alt"></i>
                     <span>Log Out</span>
                 </a>
-
             </nav>
-
         </aside>
 
 
@@ -383,7 +343,7 @@ foreach ($continentes as $itemContinente) {
                                 Actualizar
                             </button>
 
-                        <?php elseif (podeAdicionar()): ?>
+                        <?php elseif (podeAdicionar('continentes.criar')): ?>
 
                             <button
                                 type="submit"
@@ -469,7 +429,7 @@ foreach ($continentes as $itemContinente) {
 
                                             <div class="acoes">
 
-                                                <?php if (podeEditar()): ?>
+                                                <?php if (podeEditar('continentes.editar')): ?>
 
                                                     <form method="get">
                                                         <input
@@ -489,7 +449,7 @@ foreach ($continentes as $itemContinente) {
                                                 <?php endif; ?>
 
 
-                                                <?php if (podeApagar()): ?>
+                                                <?php if (podeApagar('continentes.apagar')): ?>
 
                                                     <form method="get">
                                                         <input
@@ -685,26 +645,12 @@ foreach ($continentes as $itemContinente) {
                                     Cancelar
                                 </a>
 
-                                <button
-                                    type="submit"
-                                    name="guardarEdicao"
-                                    class="btn-guardar">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    Guardar alterações
-                                </button>
-
+                                <button type="submit" name="guardarEdicao" class="btn-guardar"> <i class="fa-solid fa-floppy-disk"></i> Guardar alterações </button>
                             </div>
-
                         </form>
-
                     </div>
-
                 </div>
-
             <?php endif; ?>
-
-
-
         </main>
 
     </div>

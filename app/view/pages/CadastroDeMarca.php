@@ -4,10 +4,15 @@
 
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+
+include_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
+
 include_once __DIR__ . '/../../model/marca.php';
 include_once __DIR__ . '/../../controller/ControllerMarca.php';
-include_once __DIR__ . '/../../config/conexao.php';
+
+exigirPermissao('marcas.listar');
+
 
 
 $nomeUsuario = $_SESSION['nome'];
@@ -43,107 +48,148 @@ $fabricantes = $marcaController->listarFabricantes();
 
 
 if (isset($_POST['salvar'])) {
-    if (isset($_POST["nome"]) && isset($_POST["codigoFabricante"])) {
-        $nome = $_POST["nome"];
-        $codigoFabricante = $_POST["codigoFabricante"];
-        $marca = new marca(null, $nome, $codigoFabricante, null);
-        $result = $marcaController->criar($marca);
-        if ($result) {
-            registrarLog("CRIAR", "Criou a marca: " . $nome);
-            header("Location: CadastroDeMarca.php");
-            exit;
-        } else {
-            echo "
+    if (podeAdicionar('marcas.criar')) {
+        if (isset($_POST["nome"]) && isset($_POST["codigoFabricante"])) {
+            $nome = $_POST["nome"];
+            $codigoFabricante = $_POST["codigoFabricante"];
+            $marca = new marca(null, $nome, $codigoFabricante, null);
+            $result = $marcaController->criar($marca);
+            if ($result) {
+                registrarLog("CRIAR", "Criou a marca: " . $nome);
+                header("Location: CadastroDeMarca.php");
+                exit;
+            } else {
+                echo "
             <div class='mensagem-erro'>
                 Marca não registada!
             </div>";
+            }
+            $marcas = $marcaController->listar();
         }
-        $marcas = $marcaController->listar();
     }
 }
 
 
 if (isset($_POST['apagar'])) {
-    if (!podeApagar()) {
-        http_response_code(403);
-        exit('Não tens permissão para apagar marcas.');
+    if (!podeApagar('marcas.apagar')) {
+        $id = (int) ($_POST['id'] ?? 0);
+        $marcaApagar = $marcaController->encontrarId($id);
+        if ($marcaApagar !== null) {
+            $nomeMarca = $marcaApagar->getNome();
+            if ($marcaController->remover($id)) {
+                registrarLog("APAGAR", "Apagou a marca: " . $nomeMarca);
+                header("Location: CadastroDeMarca.php");
+                exit;
+            } else {
+                echo "A marca não foi removida.";
+            }
+        } else {
+            echo "Marca não encontrada.";
+        }
     }
+}
+
+
+if (isset($_POST['apagar'])) {
+
+    exigirPermissao('marcas.apagar');
 
     $id = (int) ($_POST['id'] ?? 0);
 
-    $marcaApagar = $marcaController->encontrarId($id);
+    if ($id > 0) {
+        $marcaApagar = $marcaController->encontrarId($id);
 
-    if ($marcaApagar !== null) {
-        $nomeMarca = $marcaApagar->getNome();
+        if ($marcaApagar !== null) {
 
-        if ($marcaController->remover($id)) {
-            registrarLog(
-                "APAGAR",
-                "Apagou a marca: " . $nomeMarca
-            );
+            $nomeMarca = $marcaApagar->getNome();
 
-            header("Location: CadastroDeMarca.php");
-            exit;
+            if ($marcaController->remover($id)) {
+
+                registrarLog(
+                    "APAGAR",
+                    "Apagou a marca: " . $nomeMarca
+                );
+
+                header("Location: CadastroDeMarca.php");
+                exit;
+            } else {
+                echo "<div class='mensagem-erro'>
+                    Não foi possível apagar a marca.
+                </div>";
+            }
         } else {
-            echo "A marca não foi removida.";
+            echo "<div class='mensagem-erro'>
+                Marca não encontrada.
+            </div>";
         }
-    } else {
-        echo "Marca não encontrada.";
     }
 }
 
-if (isset($_POST['apagar'])) {
-    $id = $_POST['id'];
-    if ($marcaController->remover($id)) {
-        registrarLog("APAGAR", "Apagou a marca: " . $nome->getNome());
-        header("Location: CadastroDeMarca.php");
-        exit;
-    } else {
-        echo "Marca não foi removida";
-    }
-}
 
+
+$marcaEditar = null;
+
+if (
+    isset($_GET['editar'], $_GET['id']) &&
+    podeEditar('marcas.editar')
+) {
+    $marcaEditar = $marcaController->encontrarId(
+        (int) $_GET['id']
+    );
+}
 
 
 $marcaSelecionada = null;
 
-if (isset($_GET['apagar'], $_GET['id'])) {
-    $id = (int) $_GET['id'];
-    $marcaSelecionada = $marcaController->encontrarId($id);
+if (
+    isset($_GET['apagar'], $_GET['id']) &&
+    podeApagar('marcas.apagar')
+) {
+    $marcaSelecionada = $marcaController->encontrarId(
+        (int) $_GET['id']
+    );
 }
 
-
-$marcaEditar = null;
-if (isset($_GET['editar']) && isset($_GET['id'])) {
-    $id = $_GET['id'];
-    $marcaEditar = $marcaController->encontrarId($id);
-}
 if (isset($_POST['guardarEdicao'])) {
-    if (!podeEditar()) {
-        http_response_code(403);
-        exit('Não tens permissão para editar marcas.');
+    exigirPermissao('marcas.editar');
+    $id = (int) ($_POST['id'] ?? 0);
+    $nome = trim($_POST['nome'] ?? '');
+    $codigoFabricante = (int) ($_POST['codigoFabricante'] ?? 0);
+
+    if ($id <= 0 || $nome === '' || $codigoFabricante <= 0) {
+        exit('Dados inválidos para editar a marca.');
     }
 
-    $id = (int) $_POST['id'];
-    $nome = trim($_POST['nome']);
-    $codigoFabricante = (int) $_POST['codigoFabricante'];
+    $marcaExistente = $marcaController->encontrarId($id);
 
-    $marca = new marca(
-        $id,
-        $nome,
-        $codigoFabricante,
-        null
-    );
+    if ($marcaExistente === null) {
+        exit('Marca não encontrada.');
+    }
 
-    $resultado = $marcaController->editar($marca);
+    $marca = new marca($id, $nome, $codigoFabricante, null);
 
-    if ($resultado) {
+    if ($marcaController->editar($marca)) {
+
         registrarLog("EDITAR", "Editou a marca: " . $nome);
+
         header("Location: CadastroDeMarca.php");
         exit;
+    } else {
+        echo "<div class='mensagem-erro'>
+            Não foi possível actualizar a marca.
+        </div>";
     }
 }
 
+
+
+?>
+
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
 
 ?>
 
@@ -155,7 +201,6 @@ if (isset($_POST['guardarEdicao'])) {
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Page Title</title>
     <link rel='stylesheet' href='../css/cadastroDeMarca.css'>
-    <link rel="stylesheet" href="../css/mensagens.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
@@ -269,8 +314,25 @@ if (isset($_POST['guardarEdicao'])) {
                     </div>
 
                     <div class="botoes">
-                        <button type="reset" class="btn-cancelar"> <i class="fa-solid fa-eraser"></i> Limpar </button>
-                        <button type="submit" name="salvar" class="btn-guardar"> <i class="fa-solid fa-plus"></i> Adicionar marca </button>
+                        <button type="reset" class="btn-cancelar">
+                            <i class="fa-solid fa-eraser"></i>
+                            Limpar
+                        </button>
+                        <?php if (isset($marca)): ?>
+                            <?php if (podeEditar('marcas.editar')): ?>
+                                <button type="submit" name="actualizar" class="btn-guardar">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    Actualizar
+                                </button>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php if (podeAdicionar('marcas.criar')): ?>
+                                <button type="submit" name="salvar" class="btn-guardar">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Adicionar marca
+                                </button>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
                 </form>
             </section>
@@ -310,14 +372,14 @@ if (isset($_POST['guardarEdicao'])) {
                                 foreach ($marcas as $marca) {
                                     $botaoEditar = "";
                                     $botaoApagar = "";
-                                    if (podeEditar()) {
+                                    if (podeEditar('marcas.editar')) {
                                         $botaoEditar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$marca->getCodigoMarca()}'>
                                     <button type='submit' name='editar' class='btn-editar'> <i class='fa-solid fa-pen'></i> Editar </button>
                                     </form>";
                                     }
-                                    if (podeApagar()) {
+                                    if (podeApagar('marcas.apagar')) {
                                         $botaoApagar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$marca->getCodigoMarca()}'>

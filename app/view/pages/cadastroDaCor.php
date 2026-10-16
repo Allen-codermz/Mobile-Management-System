@@ -6,11 +6,14 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../auth/log.php';
 require_once __DIR__ . '/../../auth/auth.php';
+
+include_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
+
 include_once __DIR__ . '/../../model/cor.php';
 include_once __DIR__ . '/../../controller/ControllerCor.php';
-include_once __DIR__ . '/../../config/conexao.php';
 
+exigirPermissao('cores.listar');
 
 $nomeUsuario = $_SESSION['nome'];
 $apelidoUsuario = $_SESSION['apelido'];
@@ -62,21 +65,24 @@ if (isset($_POST['confirmarCor'])) {
 
 //accao: criar uma cor
 if (isset($_POST['salvar'])) {
-    if (isset($_POST["corHex"]) && !empty($_POST["corHex"])) {
-        $corHex = $_POST["corHex"];
-        $cor = new cor(null, $corHex, "");
-        $result = $corController->criar($cor);
-        if ($result) {
-            registrarLog("CRIAR", "Criou a cor: " . $corHex);
-            header("Location: cadastroDaCor.php");
-            exit;
-        } else {
-            echo "
+    if (podeAdicionar('cores.criar')) {
+
+        if (isset($_POST["corHex"]) && !empty($_POST["corHex"])) {
+            $corHex = $_POST["corHex"];
+            $cor = new cor(null, $corHex, "");
+            $result = $corController->criar($cor);
+            if ($result) {
+                registrarLog("CRIAR", "Criou a cor: " . $corHex);
+                header("Location: cadastroDaCor.php");
+                exit;
+            } else {
+                echo "
             <div class='mensagem-erro'>
                 Cor não registada!
             </div>";
+            }
+            $cores = $corController->listar();
         }
-        $cores = $corController->listar();
     }
 }
 
@@ -87,15 +93,14 @@ $corSelecionada = null;
 if (isset($_GET['apagar'], $_GET['id'])) {
     $id = (int) $_GET['id'];
 
-    if (podeApagar()) {
+    if (podeApagar('cores.apagar')) {
         $corSelecionada = $corController->encontrarId($id);
     }
 }
 //Modal para editar
 $corEditar = null;
 $corEscolhidaModal = null;
-
-if (isset($_GET['editar'], $_GET['id'])) {
+if (isset($_GET['editar'], $_GET['id']) && podeEditar('cores.editar')) {
     $id = (int) $_GET['id'];
     $corEditar = $corController->encontrarId($id);
 
@@ -110,43 +115,44 @@ if (isset($_GET['editar'], $_GET['id'])) {
 $todasCores = $corEditar !== null ? $corController->listar() : [];
 //guardar a edicao
 if (isset($_POST['guardarEdicao'])) {
-    $id = $_POST['id'];
-    $corHex = $_POST['corHex'];
-    $descricao = $_POST['descricao'];
-    $cor = new cor($id, $corHex, $descricao);
-    $resultado = $corController->editar($cor);
-    if ($resultado) {
-        registrarLog("EDITAR", "Editou  cor: " . $corHex);
+    if (podeEditar('cores.editar')) {
 
-        header("Location: cadastroDaCor.php");
-        exit;
-    } else {
-        echo "Cor não foi actualizada";
+        $id = $_POST['id'];
+        $corHex = $_POST['corHex'];
+        $descricao = $_POST['descricao'];
+        $cor = new cor($id, $corHex, $descricao);
+        $resultado = $corController->editar($cor);
+        if ($resultado) {
+            registrarLog("EDITAR", "Editou  cor: " . $corHex);
+
+            header("Location: cadastroDaCor.php");
+            exit;
+        } else {
+            echo "Cor não foi actualizada";
+        }
     }
 }
 
 if (isset($_POST['apagar'])) {
 
-    if (!podeApagar()) {
-        http_response_code(403);
-        exit('Não tens permissão para apagar cores.');
-    }
+    if (podeApagar('cores.apagar')) {
 
-    $id = (int) ($_POST['id'] ?? 0);
-    $corApagar = $corController->encontrarId($id);
+        $id = (int) ($_POST['id'] ?? 0);
+        $corApagar = $corController->encontrarId($id);
 
-    if ($corApagar !== null) {
-        $hexCorApagar = $corApagar->getCorHex();
+        if ($corApagar !== null) {
+            $hexCorApagar = $corApagar->getCorHex();
 
-        if ($corController->remover($id)) {
-            registrarLog("APAGAR", "Apagou a cor: " . $hexCorApagar);
-            header("Location: cadastroDaCor.php");
-            exit;
+            if ($corController->remover($id)) {
+                registrarLog("APAGAR", "Apagou a cor: " . $hexCorApagar);
+                header("Location: cadastroDaCor.php");
+                exit;
+            } else {
+                echo "A cor não foi removida.";
+            }
         } else {
-            echo "A cor não foi removida.";
+            echo "Cor não encontrada.";
         }
-    } else {
-        echo "Cor não encontrada.";
     }
 }
 
@@ -278,13 +284,26 @@ if (isset($_POST['apagar'])) {
                             </div>
                         </div>
                     </div>
-                    <div class="botoes">
 
-                        <a href="cadastroDaCor.php" class="btn-cancelar"> <i class="fa-solid fa-eraser"></i> Limpar </a>
+                    <div class="botoes">
+                        <a href="cadastroDaCor.php" class="btn-cancelar">
+                            <i class="fa-solid fa-eraser"></i>
+                            Limpar
+                        </a>
                         <?php if (!$corConfirmada): ?>
-                            <button type="submit" name="confirmarCor" class="btn-guardar"> <i class="fa-solid fa-check"></i> Confirmar cor </button>
+                            <?php if (podeAdicionar('cores.criar')): ?>
+                                <button type="submit" name="confirmarCor" class="btn-guardar">
+                                    <i class="fa-solid fa-check"></i>
+                                    Confirmar cor
+                                </button>
+                            <?php endif; ?>
                         <?php else: ?>
-                            <button type="submit" name="salvar" class="btn-guardar"> <i class="fa-solid fa-plus"></i> Adicionar cor </button>
+                            <?php if (podeAdicionar('cores.criar')): ?>
+                                <button type="submit" name="salvar" class="btn-guardar">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Adicionar cor
+                                </button>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
                 </form>
@@ -325,14 +344,14 @@ if (isset($_POST['apagar'])) {
                                 foreach ($cores as $cor) {
                                     $botaoEditar = "";
                                     $botaoApagar = "";
-                                    if (podeEditar()) {
+                                    if (podeEditar('cores.editar')) {
                                         $botaoEditar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$cor->getCodigoCor()}'>
                                     <button type='submit' name='editar' class='btn-editar'> <i class='fa-solid fa-pen'></i> Editar </button>
                                     </form>";
                                     }
-                                    if (podeApagar()) {
+                                    if (podeApagar('cores.apagar')) {
                                         $botaoApagar = "
                                     <form method='get'>
                                     <input type='hidden' name='id' value='{$cor->getCodigoCor()}'>

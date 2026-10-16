@@ -58,6 +58,14 @@ $primeiroAcesso = (int) ($_SESSION['primeiro_acesso'] ?? 0);
 
 ?>
 
+<?php
+
+$mensagem = $_SESSION['mensagem'] ?? null;
+
+unset($_SESSION['mensagem']);
+
+?>
+
 <!DOCTYPE html>
 <html lang="pt">
 

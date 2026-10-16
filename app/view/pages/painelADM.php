@@ -5,7 +5,6 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../auth/auth.php';
 require_once __DIR__ . '/../../auth/permissoes.php';
-require_once __DIR__ . '/../../auth/mensagens.php';
 
 require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../../model/usuario.php';
@@ -93,17 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['guardarEdicao'])) {
     $email = trim($_POST['email'] ?? '');
     $contacto = trim($_POST['contacto'] ?? '');
     $bilhete = trim($_POST['bilhete'] ?? '');
-    $genero = $_POST['genero'] ?? '';
+    // $genero = $_POST['genero'];
     $estadoCivil = filter_input(INPUT_POST, 'estadoCivil', FILTER_VALIDATE_INT);
     $codigoPerfil = filter_input(INPUT_POST, 'codigoPerfil', FILTER_VALIDATE_INT);
 
 
-    if ($id && $id > 0 && $nome !== '' && $apelido !== '' && $username !== '' && $email !== '' && $genero !== '' && $estadoCivil && $estadoCivil > 0 && $codigoPerfil && $codigoPerfil > 0) {
+    if ($id && $id > 0 && $nome !== '' && $apelido !== '' && $username !== '' && $email !== '' && $estadoCivil && $estadoCivil > 0 && $codigoPerfil && $codigoPerfil > 0) {
         // Não alterar a senha através deste formulário.
         $usuarioAtual = $controllerUsuario->encontrarId($id);
 
         if ($usuarioAtual) {
-            $usuario = new usuario($id, $nome, $apelido, $username, $email, $estadoCivil, $usuarioAtual->getNomePerfil(), $usuarioAtual->getNomeEstadoCivil(), $genero, $bilhete, $contacto, '', $codigoPerfil, $usuarioAtual->getPrimeiroAcesso());
+            $usuario = new usuario($id, $nome, $apelido, $username, $email, $estadoCivil, $usuarioAtual->getNomePerfil(), $usuarioAtual->getNomeEstadoCivil(), $usuarioAtual->getGenero(), $bilhete, $contacto, '', $codigoPerfil, $usuarioAtual->getPrimeiroAcesso());
 
             if ($controllerUsuario->editar($usuario)) {
                 header('Location: painelADM.php?editado=1');
@@ -146,6 +145,8 @@ switch ($codigoPerfil) {
 }
 
 ?>
+
+
 
 <!DOCTYPE html>
 <html lang='en'>
@@ -209,6 +210,13 @@ switch ($codigoPerfil) {
                     <a href="../pages/cadastroUsuario.php" class="menu-item active">
                         <i class="fa-solid fa-user-gear"></i>
                         <span>Administração</span>
+                    </a>
+                <?php endif; ?>
+
+                <?php if (podeGerirUsuarios()): ?>
+                    <a href="../pages/cadastroDePerfil.php" class="menu-item">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Perfis e permissões</span>
                     </a>
                 <?php endif; ?>
 
@@ -423,7 +431,7 @@ switch ($codigoPerfil) {
 
             <?php if ($usuarioEditar !== null): ?>
                 <div class="modal-overlay">
-                    <div class="modal">
+                    <div class="modal modal-editar-usuario">
                         <div class="modal-header">
                             <div>
                                 <h2>Editar utilizador</h2>
