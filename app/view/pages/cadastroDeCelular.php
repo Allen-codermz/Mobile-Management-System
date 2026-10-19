@@ -376,6 +376,7 @@ if (isset($_POST['guardarEdicao'])) {
                                 <th>Modelo</th>
                                 <th>Cor</th>
                                 <th>Preco</th>
+                                <th>Ano de fabrico</th>
                                 <th>Tempo de existência</th>
                                 <th>Ações</th>
                             </tr>
@@ -432,13 +433,20 @@ if (isset($_POST['guardarEdicao'])) {
                         <td>
                             <span class='cor'>
                                 <i class='fa-solid fa-palette'></i>
-                                {$celular->getCor()}
+                                {$celular->getDescricaoCor()}
                             </span>
                         </td>
                         <td>
                             <span class='preco'>
                                 <i class='fa-solid fa-money-bill'></i>
                                 {$celular->getPreco()}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class='preco'>
+                                <i class='fa-solid fa-calendar'></i>
+                                {$celular->getAnoDeFabrico()}
                             </span>
                         </td>
                         
@@ -459,7 +467,7 @@ if (isset($_POST['guardarEdicao'])) {
                             } else {
                                 echo "
                 <tr>
-                    <td colspan='9' class='sem-registos'>
+                    <td colspan='10' class='sem-registos'>
                         <img src='../images/file-searching-animate.svg' alt='' width=400px>
                     </td>
                 </tr>";
@@ -503,7 +511,7 @@ if (isset($_POST['guardarEdicao'])) {
                             </div>
                             <div class="campo-modal">
                                 <label>Cor</label>
-                                <input type="text" value="<?= htmlspecialchars($celularSelecionado->getCor()) ?>" disabled>
+                                <input type="text" value="<?= htmlspecialchars($celularSelecionado->getDescricaoCor()) ?>" disabled>
                             </div>
                             <div class="campo-modal">
                                 <label>Preco</label>
@@ -588,8 +596,8 @@ if (isset($_POST['guardarEdicao'])) {
                                     <?php foreach ($cores as $cor): ?>
                                         <option
                                             value="<?= $cor['codigoCor'] ?>"
-                                            <?= $cor['descricao'] == $celularEditar->getCodigoCor() ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($cor['Cor']) ?>
+                                            <?= $cor['descricao'] == $celularEditar->getDescricaoCor() ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($cor['descricao']) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
