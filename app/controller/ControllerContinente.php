@@ -1,19 +1,13 @@
 <?php
-
 include_once __DIR__ . '/../model/continente.php';
-
-class ControllerContinente
-{
+class ControllerContinente{
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
-    // READ: listar todos os continentes
-    public function listar()
-    {
+    public function listar(){
         $continentes = [];
 
         $sql = "SELECT codigoContinente, continente
@@ -35,8 +29,7 @@ class ControllerContinente
     }
 
     // READ: procurar um continente pelo ID
-    public function encontraId($id)
-    {
+    public function encontraId($id){
         $id = (int) $id;
 
         $sql = "SELECT codigoContinente, continente
@@ -53,13 +46,11 @@ class ControllerContinente
                 $rs['continente']
             );
         }
-
         return null;
     }
 
     // CREATE: adicionar continente
-    public function criar($continente)
-    {
+    public function criar($continente){
         $nome = trim($continente->getnome());
         $nomeSQL = mysqli_real_escape_string(
             $this->conexao,
@@ -70,7 +61,6 @@ class ControllerContinente
             return false;
         }
 
-        // Verificar se já existe
         $sql = "SELECT codigoContinente
                 FROM Continente
                 WHERE continente = '$nomeSQL'";
@@ -102,7 +92,6 @@ class ControllerContinente
             $nome
         );
 
-        // Evitar nomes repetidos noutros registos
         $sql = "SELECT codigoContinente
                 FROM Continente
                 WHERE continente = '$nomeSQL'

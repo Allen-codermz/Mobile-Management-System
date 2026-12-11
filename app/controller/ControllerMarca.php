@@ -2,8 +2,7 @@
 include_once __DIR__ . '/../model/marca.php';
 include_once __DIR__ . '/../config/conexao.php';
 
-class ControllerMarca
-{
+class ControllerMarca{
 
     private $conexao;
 
@@ -93,19 +92,31 @@ class ControllerMarca
 
 
     function encontrarId($id)
-    {
-        $sql = "select  m.codigoMarca, m.marca, m.codigoFabricante, f.fabricante
-            from marca m
-            inner join fabricante f
-        on m.codigofabricante = f.codigoFabricante
-        where m.codigoMarca = $id";
-        $result = mysqli_query($this->conexao, $sql);
-        if ($result && mysqli_num_rows($result) > 0) {
-            $rs = mysqli_fetch_assoc($result);
-            return new marca($rs['codigoMarca'], $rs['marca'], $rs['codigoFabricante'], null);
-        }
-        return null;
+{
+    $sql = "SELECT 
+                m.codigoMarca, 
+                m.marca, 
+                m.codigoFabricante, 
+                f.fabricante
+            FROM marca m
+            INNER JOIN fabricante f
+                ON m.codigoFabricante = f.codigoFabricante
+            WHERE m.codigoMarca = $id";
+
+    $result = mysqli_query($this->conexao, $sql);
+
+    if ($result && mysqli_num_rows($result) > 0) {
+        $rs = mysqli_fetch_assoc($result);
+
+        return new marca(
+            $rs['codigoMarca'],
+            $rs['marca'],
+            $rs['codigoFabricante'],
+            $rs['fabricante']
+        );
     }
+    return null;
+}
 
     function pesquisar($termo)
     {

@@ -1,19 +1,13 @@
 <?php
-
 include_once __DIR__ . '/../model/pais.php';
-
-class ControllerPais
-{
+class ControllerPais{
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
-    // READ: listar países com os respetivos continentes
-    public function listar()
-    {
+    public function listar(){
         $paises = [];
 
         $sql = "SELECT
@@ -38,7 +32,6 @@ class ControllerPais
                 );
             }
         }
-
         return $paises;
     }
 
@@ -63,8 +56,7 @@ class ControllerPais
     }
 
     // READ: encontrar um país pelo ID
-    public function encontraId($id)
-    {
+    public function encontraId($id){
         $id = (int) $id;
 
         $sql = "SELECT
@@ -89,13 +81,11 @@ class ControllerPais
                 $rs['continente']
             );
         }
-
         return null;
     }
 
     // Verificar se o país já existe no continente
-    private function existePais($nome, $codigoContinente, $idExcluir = 0)
-    {
+    private function existePais($nome, $codigoContinente, $idExcluir = 0){
         $nomeSQL = mysqli_real_escape_string(
             $this->conexao,
             trim($nome)
@@ -120,8 +110,7 @@ class ControllerPais
     }
 
     // CREATE
-    public function criar($pais)
-    {
+    public function criar($pais){
         $nome = trim($pais->getnome());
         $codigoContinente = (int) $pais->getcodigoContinente();
 
@@ -145,8 +134,7 @@ class ControllerPais
     }
 
     // UPDATE
-    public function editar($pais)
-    {
+    public function editar($pais){
         $id = (int) $pais->getcodigoPais();
         $nome = trim($pais->getnome());
         $codigoContinente = (int) $pais->getcodigoContinente();
@@ -173,8 +161,7 @@ class ControllerPais
     }
 
     // DELETE
-    public function remover($id)
-    {
+    public function remover($id){
         $id = (int) $id;
 
         if ($id <= 0) {

@@ -1,20 +1,19 @@
 <?php
-
 include_once __DIR__ . '/../model/usuario.php';
-
 class controllerLogin
 {
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
     public function login($username, $senha)
     {
         $username = mysqli_real_escape_string($this->conexao, $username);
-        $sql = "SELECT  u.codigoUsuario,  u.nome,  u.apelido,  u.username,  u.email,  u.contacto,  u.senha,  u.codigoPerfil,  u.codigoEstadoCivil,  u.genero,  u.bilhete_de_identidade,  u.primeiro_acesso ,  p.nome AS nomePerfil,  ec.estado_civil AS nomeEstadoCivil
+        $sql = "SELECT  u.codigoUsuario,  u.nome,  u.apelido,  u.username,  u.email,  u.contacto,  
+        u.senha,  u.codigoPerfil,  u.codigoEstadoCivil,  u.genero,  u.bilhete_de_identidade,  u.primeiro_acesso ,  
+        p.nome AS nomePerfil,  ec.estado_civil AS nomeEstadoCivil
                 FROM usuario u
                 INNER JOIN perfil p
                 ON u.codigoPerfil = p.codigoPerfil

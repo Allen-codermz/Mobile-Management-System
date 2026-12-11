@@ -5,37 +5,33 @@ class Cor
     private $corHex;
     private $descricao;
 
-    public function __construct($codigoCor, $corHex, $descricao)
-    {
+    public function __construct($codigoCor, $corHex, $descricao){
         $this->codigoCor = $codigoCor;
         $this->corHex = $corHex;
         $this->descricao = $descricao;
     }
 
-    public function getCodigoCor()
-    {
+    public function getCodigoCor(){
         return $this->codigoCor;
     }
-    public function setCodigoCor($codigoCor)
-    {
+
+    public function setCodigoCor($codigoCor){
         $this->codigoCor = $codigoCor;
     }
 
-    public function getCorHex()
-    {
+    public function getCorHex(){
         return $this->corHex;
     }
-    public function setCorHex($corHex)
-    {
+
+    public function setCorHex($corHex){
         $this->corHex = $corHex;
     }
 
-    public function getDescricao()
-    {
+    public function getDescricao(){
         return $this->descricao;
     }
-    public function setDescricao($descricao)
-    {
+
+    public function setDescricao($descricao){
         $this->descricao = $descricao;
     }
 }

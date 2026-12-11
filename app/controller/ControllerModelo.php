@@ -1,18 +1,13 @@
 <?php
 include_once __DIR__ . '/../model/modelo.php';
-
-
-class ControllerModelo
-{
+class ControllerModelo{
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
-    function listarMarcas()
-    {
+    function listarMarcas(){
         $marcas = array();
         $sql = "SELECT codigoMarca, marca FROM marca";
         $result = mysqli_query($this->conexao, $sql);
@@ -24,10 +19,7 @@ class ControllerModelo
         return $marcas;
     }
 
-
-    //READ
-    function listar()
-    {
+    function listar(){
         $modelos = array();
         $sql = "select mo.codigoModelo, mo.modelo, mo.codigoMarca, m.marca
         from modelo mo
@@ -49,8 +41,7 @@ class ControllerModelo
     }
 
     //CREATE
-    function criar($modelo)
-    {
+    function criar($modelo){
         $sql = "select * from modelo where modelo= '{$modelo->getNome()}' and codigoMarca='{$modelo->getcodigoMarca()}'";
         $result = mysqli_query($this->conexao, $sql);
         if (mysqli_num_rows($result) > 0) {
@@ -59,7 +50,6 @@ class ControllerModelo
             $sql = " insert into modelo values (null,'{$modelo->getNome()}','{$modelo->getcodigoMarca()}')";
             $result = mysqli_query($this->conexao, $sql);
             if ($result) {
-                // header('location:index.php');
             } else {
                 echo "";
             }
@@ -67,28 +57,23 @@ class ControllerModelo
         return $result;
     }
 
-    //UPDATE
-    function editar($modelo)
-    {
+    function editar($modelo){
         $sql = "UPDATE modelo
             SET modelo = '{$modelo->getNome()}', codigoMarca = {$modelo->getCodigoMarca()}
             WHERE codigoModelo= {$modelo->getCodigoModelo()}";
 
         $result = mysqli_query($this->conexao, $sql);
         if ($result) {
-            //    header('location:index.php');
         } else {
             echo "";
         }
         return $result;
     }
 
-    //DELETE
     function remover($id)
     {
         $sql = "delete from modelo where codigoModelo = {$id}";
         $result = mysqli_query($this->conexao, $sql);
-        // header('location:index.php');
         return $result;
     }
 

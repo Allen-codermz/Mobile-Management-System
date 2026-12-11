@@ -3,19 +3,15 @@ include_once __DIR__ . '/../model/cor.php';
 include_once __DIR__ . '/../config/conexao.php';
 include_once __DIR__ . '/../api/API_cor.php';
 
-class ControllerCor
-{
-
+class ControllerCor{
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
 
-    function listar()
-    {
+    function listar(){
         $cores = array();
         $sql = "select * from cor";
         $result = mysqli_query($this->conexao, $sql);
@@ -32,8 +28,7 @@ class ControllerCor
         return $cores;
     }
 
-    public function obterDescricao($corHex)
-    {
+    public function obterDescricao($corHex){
         return obterDescricaoCor($corHex);
     }
 
@@ -76,16 +71,13 @@ class ControllerCor
         return $result;
     }
 
-    function remover($id)
-    {
+    function remover($id){
         $sql = "delete from cor where codigoCor = {$id}";
         $result = mysqli_query($this->conexao, $sql);
-
         return $result;
     }
 
-    public function encontrarId($id)
-    {
+    public function encontrarId($id){
         $sql = "select codigoCor, Cor, descricao
                 from cor
                 where codigoCor = {$id}";
@@ -97,11 +89,9 @@ class ControllerCor
         return null;
     }
 
-    function pesquisar($termo)
-    {
+    function pesquisar($termo){
         $cores = array();
         $t = mysqli_real_escape_string($this->conexao, $termo);
-
         $sql = "SELECT codigoCor, Cor, descricao
             FROM cor
             WHERE codigoCor LIKE '%$t%'

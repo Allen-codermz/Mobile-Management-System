@@ -24,7 +24,6 @@ class ControllerCelular
         return $fabricantes;
     }
 
-
     function listarMarcas()
     {
         $marcas = array();
@@ -70,7 +69,8 @@ class ControllerCelular
     {
         $celulares = array();
 
-        $sql = "SELECT ce.numeroDeSerie, ce.preco, ce.anoDeFabrico, ma.codigoMarca, ma.marca, fa.codigoFabricante, fa.fabricante, co.codigoCor, co.Cor, co.descricao , mo.codigoModelo, mo.modelo
+        $sql = "SELECT  ce.numeroDeSerie, ce.preco, ce.anoDeFabrico, ma.codigoMarca, ma.marca, 
+                        fa.codigoFabricante, fa.fabricante, co.codigoCor, co.Cor, co.descricao , mo.codigoModelo, mo.modelo
             FROM celulares ce
             LEFT JOIN marca ma
             ON ce.codigoMarca = ma.codigoMarca
@@ -84,10 +84,16 @@ class ControllerCelular
         if ($result) {
             while ($rs = mysqli_fetch_assoc($result)) {
 
-                // Criar objeto com os códigos
-                $celular = new celular($rs["numeroDeSerie"], $rs["preco"], $rs["anoDeFabrico"], $rs["codigoMarca"], $rs["codigoFabricante"], $rs["codigoCor"], $rs["codigoModelo"]);
+                $celular = new celular(
+                    $rs["numeroDeSerie"],
+                    $rs["preco"],
+                    $rs["anoDeFabrico"],
+                    $rs["codigoMarca"],
+                    $rs["codigoFabricante"],
+                    $rs["codigoCor"],
+                    $rs["codigoModelo"]
+                );
 
-                // Guardar os nomes
                 $celular->setMarca($rs["marca"]);
                 $celular->setFabricante($rs["fabricante"]);
                 $celular->setCor($rs["Cor"]);
@@ -99,18 +105,18 @@ class ControllerCelular
         return $celulares;
     }
 
-    function criar($celular)
-    {
-        $sql = "SELECT * FROM celulares  WHERE codigoMarca = '{$celular->getCodigoMarca()}' AND codigoFabricante = '{$celular->getCodigoFabricante()}' AND codigoModelo = '{$celular->getCodigoModelo()}' 
+    function criar($celular){
+        $sql = "SELECT * FROM celulares  WHERE codigoMarca = '{$celular->getCodigoMarca()}' 
+        AND codigoFabricante = '{$celular->getCodigoFabricante()}' AND codigoModelo = '{$celular->getCodigoModelo()}' 
         AND codigoCor = '{$celular->getCodigoCor()}' AND preco = '{$celular->getPreco()}' AND anoDeFabrico = '{$celular->getAnoDeFabrico()}'";
         $result = mysqli_query($this->conexao, $sql);
         if (mysqli_num_rows($result) > 0) {
             echo "";
         } else {
-            $sql = "INSERT INTO celulares  VALUES( null, '{$celular->getPreco()}', '{$celular->getAnoDeFabrico()}', '{$celular->getCodigoMarca()}', '{$celular->getCodigoFabricante()}', '{$celular->getCodigoCor()}', '{$celular->getCodigoModelo()}' )";
+            $sql = "INSERT INTO celulares  VALUES( null, '{$celular->getPreco()}', '{$celular->getAnoDeFabrico()}', 
+            '{$celular->getCodigoMarca()}', '{$celular->getCodigoFabricante()}', '{$celular->getCodigoCor()}', '{$celular->getCodigoModelo()}' )";
             $result = mysqli_query($this->conexao, $sql);
             if ($result) {
-                // header('location:index.php');
             } else {
                 echo "";
             }
@@ -118,9 +124,8 @@ class ControllerCelular
         return $result;
     }
 
-    // UPDATE
     function editar($celular)
-    {
+{
         $sql = "UPDATE celulares 
                 SET preco = '{$celular->getPreco()}', anoDeFabrico = '{$celular->getAnoDeFabrico()}', codigoMarca = '{$celular->getCodigoMarca()}', 
                 codigoFabricante = '{$celular->getCodigoFabricante()}', codigoCor = '{$celular->getCodigoCor()}', codigoModelo = '{$celular->getCodigoModelo()}'
@@ -129,7 +134,6 @@ class ControllerCelular
         return $result;
     }
 
-    //DELETE
     function remover($id)
     {
         $sql = "delete from celulares where numeroDeSerie = {$id}";
@@ -137,25 +141,25 @@ class ControllerCelular
         return $result;
     }
 
-    function encontrarId($id)
-    {
+    function encontrarId($id){
         $sql = "SELECT ce.numeroDeSerie, ce.preco, ce.anoDeFabrico, ce.codigoMarca, ce.codigoFabricante, ce.codigoCor, ce.codigoModelo
                 FROM celulares ce
                 WHERE ce.numeroDeSerie = {$id}";
         $result = mysqli_query($this->conexao, $sql);
         if ($result && mysqli_num_rows($result) > 0) {
             $rs = mysqli_fetch_assoc($result);
-            return new celular($rs['numeroDeSerie'], $rs['preco'], $rs['anoDeFabrico'], $rs['codigoMarca'], $rs['codigoFabricante'], $rs['codigoCor'], $rs['codigoModelo']);
+            return new celular($rs['numeroDeSerie'], $rs['preco'], $rs['anoDeFabrico'], $rs['codigoMarca'], 
+            $rs['codigoFabricante'], $rs['codigoCor'], $rs['codigoModelo']);
         }
         return null;
     }
 
-    function pesquisar($termo)
-    {
+    function pesquisar($termo){
         $celulares = array();
         $t = mysqli_real_escape_string($this->conexao, $termo);
 
-        $sql = "SELECT ce.numeroDeSerie, ce.preco, ce.anoDeFabrico, ma.codigoMarca, ma.marca, fa.codigoFabricante, fa.fabricante, co.codigoCor, co.Cor, co.descricao, mo.codigoModelo, mo.modelo
+        $sql = "SELECT ce.numeroDeSerie, ce.preco, ce.anoDeFabrico, ma.codigoMarca, ma.marca, fa.codigoFabricante, 
+        fa.fabricante, co.codigoCor, co.Cor, co.descricao, mo.codigoModelo, mo.modelo
             FROM celulares ce
             LEFT JOIN marca ma ON ce.codigoMarca = ma.codigoMarca
             LEFT JOIN fabricante fa ON ce.codigoFabricante = fa.codigoFabricante
@@ -172,7 +176,8 @@ class ControllerCelular
         $result = mysqli_query($this->conexao, $sql);
         if ($result) {
             while ($rs = mysqli_fetch_assoc($result)) {
-                $celular = new celular($rs["numeroDeSerie"], $rs["preco"], $rs["anoDeFabrico"], $rs["codigoMarca"], $rs["codigoFabricante"], $rs["codigoCor"], $rs["codigoModelo"]);
+                $celular = new celular($rs["numeroDeSerie"], $rs["preco"], $rs["anoDeFabrico"], $rs["codigoMarca"], 
+                $rs["codigoFabricante"], $rs["codigoCor"], $rs["codigoModelo"]);
                 $celular->setMarca($rs["marca"]);
                 $celular->setFabricante($rs["fabricante"]);
                 $celular->setCor($rs["Cor"]);

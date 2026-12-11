@@ -1,7 +1,5 @@
 <?php
-
-class Fabricante
-{
+class Fabricante{
     private $codigoFabricante;
     private $nome;
     private $codigoPais;
@@ -9,14 +7,7 @@ class Fabricante
     private $codigoContinente;
     private $continente;
 
-    public function __construct(
-        $codigoFabricante,
-        $nome,
-        $codigoPais,
-        $pais,
-        $codigoContinente,
-        $continente
-    ) {
+    public function __construct($codigoFabricante, $nome, $codigoPais, $pais, $codigoContinente, $continente ) {
         $this->codigoFabricante = $codigoFabricante;
         $this->nome = $nome;
         $this->codigoPais = $codigoPais;
@@ -25,33 +16,27 @@ class Fabricante
         $this->continente = $continente;
     }
 
-    public function getCodigoFabricante()
-    {
+    public function getCodigoFabricante(){
         return $this->codigoFabricante;
     }
 
-    public function getNome()
-    {
+    public function getNome(){
         return $this->nome;
     }
 
-    public function getCodigoPais()
-    {
+    public function getCodigoPais(){
         return $this->codigoPais;
     }
 
-    public function getPais()
-    {
+    public function getPais(){
         return $this->pais;
     }
 
-    public function getCodigoContinente()
-    {
+    public function getCodigoContinente(){
         return $this->codigoContinente;
     }
 
-    public function getContinente()
-    {
+    public function getContinente(){
         return $this->continente;
     }
 }

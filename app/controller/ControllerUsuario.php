@@ -1,22 +1,16 @@
 <?php
-
 include_once __DIR__ . '/../model/usuario.php';
 
-class ControllerUsuario
-{
-
+class ControllerUsuario{
     const SENHA_PADRAO = 'celular123';
-
 
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
-    public function criar(usuario $usuario)
-    {
+    public function criar(usuario $usuario){
         $nome = $usuario->getNome();
         $apelido = $usuario->getApelido();
         $username = $usuario->getUsername();
@@ -36,10 +30,11 @@ class ControllerUsuario
         return mysqli_query($this->conexao, $sql);
     }
 
-    public function listar()
-    {
+    public function listar() {
         $usuarios = array();
-        $sql = "SELECT u.codigoUsuario, u.nome, u.apelido, u.username, u.email, u.contacto, u.senha, u.genero, u.codigoEstadoCivil, u.bilhete_de_identidade, u.codigoPerfil, u.primeiro_acesso, p.nome AS nomePerfil, ec.estado_civil AS nomeEstadoCivil
+        $sql = "SELECT u.codigoUsuario, u.nome, u.apelido, u.username, u.email, u.contacto, 
+        u.senha, u.genero, u.codigoEstadoCivil, u.bilhete_de_identidade, u.codigoPerfil, u.primeiro_acesso, 
+        p.nome AS nomePerfil, ec.estado_civil AS nomeEstadoCivil
             FROM usuario u
             INNER JOIN perfil p
                 ON u.codigoPerfil = p.codigoPerfil
@@ -49,7 +44,9 @@ class ControllerUsuario
         $result = mysqli_query($this->conexao, $sql);
         if ($result) {
             while ($rs = mysqli_fetch_assoc($result)) {
-                $usuario = new usuario($rs["codigoUsuario"], $rs["nome"], $rs["apelido"], $rs["username"], $rs["email"], $rs["codigoEstadoCivil"], $rs["nomePerfil"], $rs["nomeEstadoCivil"], $rs["genero"], $rs["bilhete_de_identidade"], $rs["contacto"], $rs["senha"], $rs["codigoPerfil"], $rs["primeiro_acesso"]);
+                $usuario = new usuario($rs["codigoUsuario"], $rs["nome"], $rs["apelido"], $rs["username"], 
+                $rs["email"], $rs["codigoEstadoCivil"], $rs["nomePerfil"], $rs["nomeEstadoCivil"], $rs["genero"], 
+                $rs["bilhete_de_identidade"], $rs["contacto"], $rs["senha"], $rs["codigoPerfil"], $rs["primeiro_acesso"]);
                 array_push($usuarios, $usuario);
             }
         }
@@ -57,9 +54,10 @@ class ControllerUsuario
     }
 
 
-    public function encontrarId($codigoUsuario)
-    {
-        $sql = "SELECT u.codigoUsuario, u.nome, u.apelido, u.username, u.email, u.contacto, u.senha, u.genero, u.codigoEstadoCivil, u.bilhete_de_identidade, u.codigoPerfil, u.primeiro_acesso, p.nome AS nomePerfil, ec.estado_civil AS nomeEstadoCivil
+    public function encontrarId($codigoUsuario){
+        $sql = "SELECT u.codigoUsuario, u.nome, u.apelido, u.username, u.email, u.contacto, u.senha,
+        u.genero, u.codigoEstadoCivil, u.bilhete_de_identidade, u.codigoPerfil, u.primeiro_acesso, 
+        p.nome AS nomePerfil, ec.estado_civil AS nomeEstadoCivil
             FROM usuario u
             INNER JOIN perfil p
             ON u.codigoPerfil = p.codigoPerfil
@@ -75,11 +73,13 @@ class ControllerUsuario
             return null;
         }
         $dados = mysqli_fetch_assoc($resultado);
-        return new usuario($dados['codigoUsuario'], $dados['nome'], $dados['apelido'], $dados['username'], $dados['email'], $dados['codigoEstadoCivil'], $dados['nomePerfil'], $dados['nomeEstadoCivil'], $dados['genero'], $dados['bilhete_de_identidade'], $dados['contacto'], $dados['senha'], $dados['codigoPerfil'], $dados['primeiro_acesso']);
+        return new usuario($dados['codigoUsuario'], $dados['nome'], $dados['apelido'], 
+        $dados['username'], $dados['email'], $dados['codigoEstadoCivil'], $dados['nomePerfil'], 
+        $dados['nomeEstadoCivil'], $dados['genero'], $dados['bilhete_de_identidade'], $dados['contacto'], 
+        $dados['senha'], $dados['codigoPerfil'], $dados['primeiro_acesso']);
     }
 
-    public function editar(usuario $usuario)
-    {
+    public function editar(usuario $usuario){
         $codigoUsuario = $usuario->getCodigoUsuario();
         $nome = $usuario->getNome();
         $apelido = $usuario->getApelido();
@@ -91,31 +91,30 @@ class ControllerUsuario
         $contacto = $usuario->getContacto();
         $senha = $usuario->getSenha();
         $codigoPerfil = $usuario->getCodigoPerfil();
-        // Se foi informada uma nova senha
         if (!empty($senha)) {
             $senha = password_hash($senha, PASSWORD_DEFAULT);
             $sql = "UPDATE usuario
-                    SET nome = '$nome', apelido = '$apelido', username = '$username', email = '$email', contacto = '$contacto', senha = '$senha', genero = '$genero', codigoEstadoCivil = '$estadoCivil', bilhete_de_identidade = '$bilhete', codigoPerfil = '$codigoPerfil'
+                    SET nome = '$nome', apelido = '$apelido', username = '$username', email = '$email', 
+                    contacto = '$contacto', senha = '$senha', genero = '$genero', codigoEstadoCivil = '$estadoCivil', 
+                    bilhete_de_identidade = '$bilhete', codigoPerfil = '$codigoPerfil'
                     WHERE codigoUsuario = '$codigoUsuario'";
         } else {
-            // Se a senha estiver vazia,
-            // mantém a senha que já existe
             $sql = "UPDATE usuario
-                    SET nome = '$nome', apelido = '$apelido', username = '$username', email = '$email', contacto = '$contacto', genero = '$genero', codigoEstadoCivil = '$estadoCivil', bilhete_de_identidade = '$bilhete', codigoPerfil = '$codigoPerfil'
+                    SET nome = '$nome', apelido = '$apelido', username = '$username', email = '$email', 
+                    contacto = '$contacto', genero = '$genero', codigoEstadoCivil = '$estadoCivil', b
+                    ilhete_de_identidade = '$bilhete', codigoPerfil = '$codigoPerfil'
                     WHERE codigoUsuario = '$codigoUsuario'";
         }
         return mysqli_query($this->conexao, $sql);
     }
 
-    public function remover($codigoUsuario)
-    {
+    public function remover($codigoUsuario){
         $sql = "DELETE FROM usuario
                 WHERE codigoUsuario = '$codigoUsuario'";
         return mysqli_query($this->conexao, $sql);
     }
 
-    public function listarPerfis()
-    {
+    public function listarPerfis(){
         $sql = "SELECT codigoPerfil, nome
                 FROM perfil
                 ORDER BY codigoPerfil";
@@ -129,8 +128,7 @@ class ControllerUsuario
         return $perfis;
     }
 
-    public function listarEstadoCivil()
-    {
+    public function listarEstadoCivil(){
         $sql = "SELECT codigoEstadoCivil, estado_civil
             FROM estado_civil
             ORDER BY codigoEstadoCivil";
@@ -144,8 +142,7 @@ class ControllerUsuario
         return $estados;
     }
 
-    public function alterarSenha($codigoUsuario, $novaSenha)
-    {
+    public function alterarSenha($codigoUsuario, $novaSenha){
         $senhaHash = password_hash($novaSenha, PASSWORD_DEFAULT);
 
         $sql = "UPDATE usuario
@@ -157,8 +154,7 @@ class ControllerUsuario
     }
 
 
-    public function resetarSenha($codigoUsuario)
-    {
+    public function resetarSenha($codigoUsuario){
         $senhaHash = password_hash(self::SENHA_PADRAO, PASSWORD_DEFAULT);
 
         $sql = "UPDATE usuario
@@ -167,12 +163,13 @@ class ControllerUsuario
         return mysqli_query($this->conexao, $sql);
     }
 
-    public function pesquisar($termo)
-    {
+    public function pesquisar($termo){
         $usuarios = array();
         $t = mysqli_real_escape_string($this->conexao, $termo);
 
-        $sql = "SELECT u.codigoUsuario, u.nome, u.apelido, u.username, u.email, u.contacto, u.senha, u.genero, u.codigoEstadoCivil, u.bilhete_de_identidade, u.codigoPerfil, u.primeiro_acesso, p.nome AS nomePerfil, ec.estado_civil AS nomeEstadoCivil
+        $sql = "SELECT u.codigoUsuario, u.nome, u.apelido, u.username, u.email, u.contacto, u.senha, u.genero, 
+        u.codigoEstadoCivil, u.bilhete_de_identidade, u.codigoPerfil, u.primeiro_acesso, 
+        p.nome AS nomePerfil, ec.estado_civil AS nomeEstadoCivil
             FROM usuario u
             INNER JOIN perfil p ON u.codigoPerfil = p.codigoPerfil
             INNER JOIN estado_civil ec ON u.codigoEstadoCivil = ec.codigoEstadoCivil
@@ -189,7 +186,9 @@ class ControllerUsuario
         $result = mysqli_query($this->conexao, $sql);
         if ($result) {
             while ($rs = mysqli_fetch_assoc($result)) {
-                $usuarios[] = new usuario($rs["codigoUsuario"], $rs["nome"], $rs["apelido"], $rs["username"], $rs["email"], $rs["codigoEstadoCivil"], $rs["nomePerfil"], $rs["nomeEstadoCivil"], $rs["genero"], $rs["bilhete_de_identidade"], $rs["contacto"], $rs["senha"], $rs["codigoPerfil"], $rs["primeiro_acesso"]);
+                $usuarios[] = new usuario($rs["codigoUsuario"], $rs["nome"], $rs["apelido"], $rs["username"], $rs["email"], 
+                $rs["codigoEstadoCivil"], $rs["nomePerfil"], $rs["nomeEstadoCivil"], $rs["genero"], $rs["bilhete_de_identidade"], 
+                $rs["contacto"], $rs["senha"], $rs["codigoPerfil"], $rs["primeiro_acesso"]);
             }
         }
         return $usuarios;

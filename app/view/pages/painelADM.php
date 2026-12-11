@@ -92,12 +92,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['guardarEdicao'])) {
     $email = trim($_POST['email'] ?? '');
     $contacto = trim($_POST['contacto'] ?? '');
     $bilhete = trim($_POST['bilhete'] ?? '');
-    // $genero = $_POST['genero'];
     $estadoCivil = filter_input(INPUT_POST, 'estadoCivil', FILTER_VALIDATE_INT);
     $codigoPerfil = filter_input(INPUT_POST, 'codigoPerfil', FILTER_VALIDATE_INT);
 
 
-    if ($id && $id > 0 && $nome !== '' && $apelido !== '' && $username !== '' && $email !== '' && $estadoCivil && $estadoCivil > 0 && $codigoPerfil && $codigoPerfil > 0) {
+    if ($id && $id > 0 && $nome !== '' && $apelido !== '' && $username !== '' && $email !== '' && $estadoCivil 
+    && $estadoCivil > 0 && $codigoPerfil && $codigoPerfil > 0) {
         // Não alterar a senha através deste formulário.
         $usuarioAtual = $controllerUsuario->encontrarId($id);
 
@@ -155,150 +155,161 @@ switch ($codigoPerfil) {
     <meta charset='utf-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Page Title</title>
-    <link rel='stylesheet' href='../css/painelADM.css'>
-    <link rel="stylesheet" href="../css/mensagens.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/tema.css">
 </head>
 
-<body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h3>Gestão de Celulares</h3>
+<body class="bg-body-tertiary">
+    <nav class="navbar bg-dark d-md-none" data-bs-theme="dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">Gestão de Celulares</span>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+    <div class="container-fluid">
+    <div class="row">
+        <aside id="menuLateral" class="offcanvas-md offcanvas-start col-md-3 col-xl-2 bg-dark text-white p-0" data-bs-theme="dark">
+            <div class="d-flex flex-column sticky-top vh-100 overflow-auto p-3">
+            <h3 class="h5 px-3 mb-4 mt-2">Gestão de Celulares</h3>
 
-            <nav class="menu">
-                <a href="../pages/dashboard.php" class="menu-item">
-                    <i class="fa-solid fa-house"></i>
+            <nav class="nav nav-pills flex-column gap-1 flex-grow-1">
+                <a href="../pages/dashboard.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-house"></i>
                     <span>Dashboard</span>
                 </a>
 
-                <a href="../pages/cadastroDeCelular.php" class="menu-item">
-                    <i class="fa-solid fa-mobile-screen"></i>
+                <a href="../pages/cadastroDeCelular.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-mobile-screen"></i>
                     <span>Celulares</span>
                 </a>
 
-                <a href="../pages/cadastroDeContinente.php" class="menu-item">
-                    <i class="fa-solid fa-earth-africa"></i>
+                <a href="../pages/cadastroDeContinente.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-earth-africa"></i>
                     <span>Continentes</span>
                 </a>
 
-                <a href="../pages/cadastroDePais.php" class="menu-item">
-                    <i class="fa-solid fa-globe"></i>
+                <a href="../pages/cadastroDePais.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-globe"></i>
                     <span>Países</span>
                 </a>
 
-                <a href="../pages/cadastroDeFabricante.php" class="menu-item">
-                    <i class="fa-solid fa-building"></i>
+                <a href="../pages/cadastroDeFabricante.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-building"></i>
                     <span>Fabricantes</span>
                 </a>
 
-                <a href="../pages/CadastroDeMarca.php" class="menu-item ">
-                    <i class="fa-solid fa-tag"></i>
+                <a href="../pages/CadastroDeMarca.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-tag"></i>
                     <span>Marcas</span>
                 </a>
 
-                <a href="../pages/cadastroDeModelo.php" class="menu-item">
-                    <i class="fa-solid fa-box"></i>
+                <a href="../pages/cadastroDeModelo.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-box"></i>
                     <span>Modelos</span>
                 </a>
 
-                <a href="../pages/cadastroDaCor.php" class="menu-item">
-                    <i class="fa-solid fa-palette"></i>
+                <a href="../pages/cadastroDaCor.php" class="nav-link d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-fw fa-palette"></i>
                     <span>Cores</span>
                 </a>
 
                 <?php if (podeGerirUsuarios()): ?>
-                    <a href="../pages/cadastroUsuario.php" class="menu-item active">
-                        <i class="fa-solid fa-user-gear"></i>
+                    <a href="../pages/cadastroUsuario.php" class="nav-link d-flex align-items-center gap-3 active">
+                        <i class="fa-solid fa-fw fa-user-gear"></i>
                         <span>Administração</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (podeGerirUsuarios()): ?>
-                    <a href="../pages/cadastroDePerfil.php" class="menu-item">
-                        <i class="fa-solid fa-shield-halved"></i>
+                    <a href="../pages/cadastroDePerfil.php" class="nav-link d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-fw fa-shield-halved"></i>
                         <span>Perfis e permissões</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (podeVerLogs()): ?>
-                    <a href="../pages/logsDoSistema.php" class="menu-item">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    <a href="../pages/logsDoSistema.php" class="nav-link d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-fw fa-clock-rotate-left"></i>
                         <span>Logs do Sistema</span>
                     </a>
                 <?php endif; ?>
 
-                <a href="logout.php" class="menu-item-logout">
-                    <i class="fa-solid fa-sign-out-alt"></i>
+                <a href="logout.php" class="nav-link d-flex align-items-center gap-3 mt-auto">
+                    <i class="fa-solid fa-fw fa-sign-out-alt"></i>
                     <span>Log Out</span>
                 </a>
             </nav>
+        </div>
         </aside>
 
-        <main class="main">
-            <header class="page-header">
+        <main class="col-md-9 col-xl-10 p-4 p-xl-5">
+            <header class="d-flex flex-wrap gap-3 align-items-start justify-content-between mb-4">
                 <div>
-                    <h1>Administração</h1>
-                    <p>
+                    <h1 class="h2 fw-bold">Administração</h1>
+                    <p class="text-secondary small mb-0">
                         Gestão de usuarios
                     </p>
                 </div>
-                <div class="user-profile">
-                    <div class="user-icon">
-                        <i class="fa-solid fa-user"></i>
-                    </div>
-                    <div>
-                        <strong> <?= htmlspecialchars($nomeUsuario . ' ' . $apelidoUsuario) ?> </strong>
-                        <span> <?= htmlspecialchars($nomePerfil) ?> </span>
-                    </div>
-                </div>
+                <div class="d-flex align-items-center gap-3">
+<i class="fa-solid fa-user text-primary fs-5"></i>
+<div class="d-flex flex-column lh-sm">
+<strong class="small"> <?= htmlspecialchars($nomeUsuario . ' ' . $apelidoUsuario) ?> </strong>
+<span class="small text-secondary"> <?= htmlspecialchars($nomePerfil) ?> </span>
+</div>
+</div>
             </header>
-            <section class="logs-container">
+            <section class="card shadow-sm rounded-4 p-4">
                 <?php if ($mensagem !== ''): ?>
-                    <p class="mensagem <?= htmlspecialchars($tipoMensagem) ?>"> <?= htmlspecialchars($mensagem) ?> </p>
+                    <p class="alert alert-<?= $tipoMensagem === 'sucesso' ? 'success' : 'danger' ?> d-flex align-items-center gap-2"> <?= htmlspecialchars($mensagem) ?> </p>
                 <?php endif; ?>
 
-                <div class="logs-header">
+                <div class="d-flex align-items-center justify-content-between mb-2">
                     <div>
-                        <h2> Usuarios </h2>
-                        <p>
+                        <h2 class="h5 mb-1"> Usuarios </h2>
+                        <p class="text-secondary small mb-0">
                             <?= count($usuarios) ?> usuarios encontrados
                         </p>
                     </div>
-                    <div class="botao">
-                        <a href="../pages/cadastroUsuario.php" class="btn-guardar"> <i class="fa-solid fa-plus"></i> Adicionar Usuario </a>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="../pages/cadastroUsuario.php" class="btn btn-primary"> <i class="fa-solid fa-plus"></i> Adicionar Usuario </a>
                     </div>
                 </div>
 
-                <div class="tabela-container">
-                    <form method="get" class="pesquisa-form">
-                        <div class="pesquisa-campo">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" name="q" placeholder="Pesquisar..." autocomplete="off"
+                <div class="table-responsive mt-3">
+                    <form method="get" class="row g-2 align-items-center mb-3">
+                        <div class="col-12 col-md-6 col-lg-4">
+<div class="input-group">
+<span class="input-group-text text-primary"><i class="fa-solid fa-magnifying-glass"></i></span>
+<input class="form-control" type="text" name="q" placeholder="Pesquisar..." autocomplete="off"
                                 value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
-                        </div>
+</div>
+</div>
 
-                        <button type="submit" class="btn-pesquisar">
+                        <div class="col-auto"><button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-magnifying-glass"></i> Pesquisar
-                        </button>
+                        </button></div>
 
                         <?php if (!empty($_GET['q'])): ?>
-                            <a href="?" class="btn-limpar-pesquisa">
+                            <div class="col-auto"><a href="?" class="btn btn-light border">
                                 <i class="fa-solid fa-xmark"></i> Limpar
-                            </a>
+                            </a></div>
                         <?php endif; ?>
                     </form>
-                    <table class="tabela-logs">
-                        <thead>
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
                             <tr>
-                                <th>ID</th>
-                                <th>Utilizador</th>
-                                <th>Perfil</th>
-                                <th>Email</th>
-                                <th>Contacto</th>
-                                <th>Genero</th>
-                                <th>Estado civil</th>
-                                <th>Bilhete De Identidade</th>
-                                <th>Acões</th>
+                                <th class="text-uppercase small text-primary">ID</th>
+                                <th class="text-uppercase small text-primary">Utilizador</th>
+                                <th class="text-uppercase small text-primary">Perfil</th>
+                                <th class="text-uppercase small text-primary">Email</th>
+                                <th class="text-uppercase small text-primary">Contacto</th>
+                                <th class="text-uppercase small text-primary">Genero</th>
+                                <th class="text-uppercase small text-primary">Estado civil</th>
+                                <th class="text-uppercase small text-primary">Bilhete De Identidade</th>
+                                <th class="text-uppercase small text-primary">Acões</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -306,13 +317,13 @@ switch ($codigoPerfil) {
                                 <?php foreach ($usuarios as $usuario): ?>
                                     <tr>
                                         <td>
-                                            <span class="codigo">
+                                            <span class="badge bg-light text-primary fs-6">
                                                 #<?= $usuario->getCodigoUsuario() ?>
                                             </span>
                                         </td>
                                         <td>
-                                            <div class="utilizador">
-                                                <div class="avatar">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="rounded-3 bg-light text-primary p-2 lh-1">
                                                     <i class="fa-solid fa-user"></i>
                                                 </div>
                                                 <div>
@@ -322,7 +333,7 @@ switch ($codigoPerfil) {
                                                                 $usuario->getApelido()
                                                         ) ?>
                                                     </strong>
-                                                    <span>
+                                                    <span class="d-block small text-secondary">
                                                         @<?= htmlspecialchars(
                                                                 $usuario->getUsername()
                                                             ) ?>
@@ -355,20 +366,20 @@ switch ($codigoPerfil) {
                                             <?= htmlspecialchars($usuario->getBilhete()) ?>
                                         </td>
                                         <td>
-                                            <div class="acoes">
+                                            <div class="d-flex align-items-center gap-2">
                                                 <form method="GET" action="painelADM.php">
                                                     <input type="hidden" name="id" value="<?= (int) $usuario->getCodigoUsuario() ?>">
-                                                    <button type="submit" name="editar" value="1" class="btn-editar"> <i class="fa-solid fa-pen"></i> Editar </button>
+                                                    <button type="submit" name="editar" value="1" class="btn btn-sm btn-outline-primary"> <i class="fa-solid fa-pen"></i> Editar </button>
                                                 </form>
 
                                                 <form method="GET" action="painelADM.php">
                                                     <input type="hidden" name="id" value="<?= (int) $usuario->getCodigoUsuario() ?>">
-                                                    <button type="submit" name="apagar" value="1" class="btn-apagar"> <i class="fa-solid fa-trash"></i> Apagar</button>
+                                                    <button type="submit" name="apagar" value="1" class="btn btn-sm btn-outline-danger"> <i class="fa-solid fa-trash"></i> Apagar</button>
                                                 </form>
 
                                                 <form method="POST" action="painelADM.php">
                                                     <input type="hidden" name="codigoUsuario" value="<?= (int) $usuario->getCodigoUsuario() ?>">
-                                                    <button type="submit" name="resetarSenha" value="1" class="btn-editar"> <i class="fa-solid fa-arrows-rotate"></i> Reset </button>
+                                                    <button type="submit" name="resetarSenha" value="1" class="btn btn-sm btn-outline-primary"> <i class="fa-solid fa-arrows-rotate"></i> Reset </button>
                                                 </form>
                                             </div>
                                         </td>
@@ -376,7 +387,7 @@ switch ($codigoPerfil) {
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan='5' class='sem-registos'>
+                                    <td colspan='5' class='text-center text-secondary p-5'>
                                         <img src='../images/file-searching-animate.svg' alt='' width=400px>
                                     </td>
                                 </tr>"
@@ -387,98 +398,101 @@ switch ($codigoPerfil) {
             </section>
 
             <?php if ($usuarioSelecionado !== null): ?>
-                <div class="modal-overlay">
-                    <div class="modal">
-                        <div class="modal-header">
-                            <div>
-                                <h2>Apagar utilizador</h2>
-                                <p>Confirme os dados antes de continuar.</p>
-                            </div>
-                            <a href="painelADM.php" class="modal-fechar"> <i class="fa-solid fa-xmark"></i> </a>
+                <div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog" aria-modal="true">
+<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+<div class="modal-content rounded-4 p-4">
+                        <div class="modal-header border-0 px-0 pt-0 align-items-start">
+<div>
+<h2 class="modal-title h5">Apagar utilizador</h2>
+<p class="text-secondary small mb-0">Confirme os dados antes de continuar.</p>
+</div>
+<a href="painelADM.php" class="btn-close" aria-label="Fechar"></a>
+</div>
+
+                        <div class="mb-3">
+                            <label class="form-label">ID</label>
+                            <input class="form-control" type="text" value="#<?= (int) $usuarioSelecionado->getCodigoUsuario() ?>" disabled>
                         </div>
 
-                        <div class="campo-modal">
-                            <label>ID</label>
-                            <input type="text" value="#<?= (int) $usuarioSelecionado->getCodigoUsuario() ?>" disabled>
+                        <div class="mb-3">
+                            <label class="form-label">Nome completo</label>
+                            <input class="form-control" type="text" value="<?= htmlspecialchars($usuarioSelecionado->getNome() . ' ' . $usuarioSelecionado->getApelido(), ENT_QUOTES, 'UTF-8') ?>" disabled>
                         </div>
 
-                        <div class="campo-modal">
-                            <label>Nome completo</label>
-                            <input type="text" value="<?= htmlspecialchars($usuarioSelecionado->getNome() . ' ' . $usuarioSelecionado->getApelido(), ENT_QUOTES, 'UTF-8') ?>" disabled>
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input class="form-control" type="text" value="<?= htmlspecialchars($usuarioSelecionado->getUsername(), ENT_QUOTES, 'UTF-8') ?>" disabled>
                         </div>
 
-                        <div class="campo-modal">
-                            <label>Username</label>
-                            <input type="text" value="<?= htmlspecialchars($usuarioSelecionado->getUsername(), ENT_QUOTES, 'UTF-8') ?>" disabled>
-                        </div>
-
-                        <div class="modal-aviso">
+                        <div class="alert alert-light d-flex gap-2 small mt-2 mb-0">
                             <i class="fa-solid fa-triangle-exclamation"></i>
                             <span> Tem a certeza de que pretende eliminar este utilizador? Esta operação pode ser irreversível. </span>
                         </div>
 
-                        <div class="modal-acoes">
-                            <a href="painelADM.php" class="btn-cancelarr"> Cancelar </a>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="painelADM.php" class="btn btn-sm btn-light border"> Cancelar </a>
 
                             <form method="post">
                                 <input type="hidden" name="codigoUsuario" value="<?= (int) $usuarioSelecionado->getCodigoUsuario() ?>">
-                                <button type="submit" name="confirmarApagar" value="1" class="btn-confirmar-apagar"> <i class="fa-solid fa-trash"></i> Confirmar eliminação </button>
+                                <button type="submit" name="confirmarApagar" value="1" class="btn btn-sm btn-danger"> <i class="fa-solid fa-trash"></i> Confirmar eliminação </button>
                             </form>
                         </div>
                     </div>
                 </div>
+</div>
             <?php endif; ?>
 
             <?php if ($usuarioEditar !== null): ?>
-                <div class="modal-overlay">
-                    <div class="modal modal-editar-usuario">
-                        <div class="modal-header">
-                            <div>
-                                <h2>Editar utilizador</h2>
-                                <p>Actualize os dados do utilizador.</p>
-                            </div>
-                            <a href="painelADM.php" class="modal-fechar"> <i class="fa-solid fa-xmark"></i> </a>
-                        </div>
+                <div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog" aria-modal="true">
+<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+<div class="modal-content rounded-4 p-4">
+                        <div class="modal-header border-0 px-0 pt-0 align-items-start">
+<div>
+<h2 class="modal-title h5">Editar utilizador</h2>
+<p class="text-secondary small mb-0">Actualize os dados do utilizador.</p>
+</div>
+<a href="painelADM.php" class="btn-close" aria-label="Fechar"></a>
+</div>
 
                         <form method="post">
                             <input type="hidden" name="codigoUsuario" value="<?= (int) $usuarioEditar->getCodigoUsuario() ?>">
 
-                            <div class="campo-modal">
-                                <label>ID</label>
-                                <input type="text" value="#<?= (int) $usuarioEditar->getCodigoUsuario() ?>" disabled>
+                            <div class="mb-3">
+                                <label class="form-label">ID</label>
+                                <input class="form-control" type="text" value="#<?= (int) $usuarioEditar->getCodigoUsuario() ?>" disabled>
                             </div>
 
-                            <div class="campo-modal">
-                                <label>Nome</label>
-                                <input type="text" name="nome" value="<?= htmlspecialchars($usuarioEditar->getNome(), ENT_QUOTES, 'UTF-8') ?>" required>
+                            <div class="mb-3">
+                                <label class="form-label">Nome</label>
+                                <input class="form-control" type="text" name="nome" value="<?= htmlspecialchars($usuarioEditar->getNome(), ENT_QUOTES, 'UTF-8') ?>" required>
                             </div>
 
-                            <div class="campo-modal">
-                                <label>Apelido</label>
-                                <input type="text" name="apelido" value="<?= htmlspecialchars($usuarioEditar->getApelido(), ENT_QUOTES, 'UTF-8') ?>" required>
+                            <div class="mb-3">
+                                <label class="form-label">Apelido</label>
+                                <input class="form-control" type="text" name="apelido" value="<?= htmlspecialchars($usuarioEditar->getApelido(), ENT_QUOTES, 'UTF-8') ?>" required>
                             </div>
 
-                            <div class="campo-modal">
-                                <label>Username</label>
-                                <input type="text" name="username" value="<?= htmlspecialchars($usuarioEditar->getUsername(), ENT_QUOTES, 'UTF-8') ?>" required>
+                            <div class="mb-3">
+                                <label class="form-label">Username</label>
+                                <input class="form-control" type="text" name="username" value="<?= htmlspecialchars($usuarioEditar->getUsername(), ENT_QUOTES, 'UTF-8') ?>" required>
                             </div>
 
-                            <div class="campo-modal">
-                                <label>Email</label>
-                                <input type="email" name="email" value="<?= htmlspecialchars($usuarioEditar->getEmail(), ENT_QUOTES, 'UTF-8') ?>" required>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input class="form-control" type="email" name="email" value="<?= htmlspecialchars($usuarioEditar->getEmail(), ENT_QUOTES, 'UTF-8') ?>" required>
                             </div>
 
-                            <div class="campo-modal">
-                                <label for="genero">Género</label>
+                            <div class="mb-3">
+                                <label class="form-label" for="genero">Género</label>
 
-                                <input type="genero" name="genero" value="<?= htmlspecialchars($usuarioEditar->getGenero(), ENT_QUOTES, 'UTF-8') ?>" disabled>
+                                <input class="form-control" type="genero" name="genero" value="<?= htmlspecialchars($usuarioEditar->getGenero(), ENT_QUOTES, 'UTF-8') ?>" disabled>
 
                             </div>
 
-                            <div class="campo-modal">
-                                <label for="estadoCivil">Estado civil</label>
+                            <div class="mb-3">
+                                <label class="form-label" for="estadoCivil">Estado civil</label>
 
-                                <select name="estadoCivil" id="estadoCivil" required>
+                                <select class="form-select" name="estadoCivil" id="estadoCivil" required>
                                     <?php foreach ($controllerUsuario->listarEstadoCivil() as $estado): ?>
                                         <option
                                             value="<?= (int) $estado['codigoEstadoCivil'] ?>"
@@ -491,10 +505,10 @@ switch ($codigoPerfil) {
                                 </select>
                             </div>
 
-                            <div class="campo-modal">
-                                <label for="codigoPerfil">Perfil do utilizador</label>
+                            <div class="mb-3">
+                                <label class="form-label" for="codigoPerfil">Perfil do utilizador</label>
 
-                                <select name="codigoPerfil" id="codigoPerfil" required>
+                                <select class="form-select" name="codigoPerfil" id="codigoPerfil" required>
                                     <?php foreach ($controllerUsuario->listarPerfis() as $perfil): ?>
                                         <option
                                             value="<?= (int) $perfil['codigoPerfil'] ?>"
@@ -513,33 +527,40 @@ switch ($codigoPerfil) {
                                 </select>
                             </div>
 
-                            <div class="campo-modal">
-                                <label>Contacto</label>
-                                <input type="text" name="contacto" value="<?= htmlspecialchars($usuarioEditar->getContacto() ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            <div class="mb-3">
+                                <label class="form-label">Contacto</label>
+                                <input class="form-control" type="text" name="contacto" value="<?= htmlspecialchars($usuarioEditar->getContacto() ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             </div>
 
-                            <div class="campo-modal">
-                                <label>Bilhete de Identidade</label>
-                                <input type="text" name="bilhete" value="<?= htmlspecialchars($usuarioEditar->getBilhete() ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            <div class="mb-3">
+                                <label class="form-label">Bilhete de Identidade</label>
+                                <input class="form-control" type="text" name="bilhete" value="<?= htmlspecialchars($usuarioEditar->getBilhete() ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             </div>
 
-                            <div class="modal-aviso">
+                            <div class="alert alert-light d-flex gap-2 small mt-2 mb-0">
                                 <i class="fa-solid fa-circle-info"></i>
                                 <span>
                                     Confirme os dados antes de guardar as alterações.
                                 </span>
                             </div>
 
-                            <div class="modal-acoes">
-                                <a href="painelADM.php" class="btn-cancelarr"> Cancelar </a>
-                                <button type="submit" name="guardarEdicao" value="1" class="btn-confirmar-apagar"> <i class="fa-solid fa-floppy-disk"></i> Guardar alterações </button>
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <a href="painelADM.php" class="btn btn-sm btn-light border"> Cancelar </a>
+                                <button type="submit" name="guardarEdicao" value="1" class="btn btn-sm btn-danger"> 
+                                    <i class="fa-solid fa-floppy-disk"></i> Guardar alterações </button>
                             </div>
                         </form>
                     </div>
                 </div>
+</div>
             <?php endif; ?>
         </main>
     </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/validacoes.js"></script>
 </body>
 
 </html>

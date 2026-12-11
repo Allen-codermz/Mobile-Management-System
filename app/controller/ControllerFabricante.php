@@ -2,18 +2,14 @@
 include_once __DIR__ . '/../model/fabricante.php';
 include_once __DIR__ . '/../config/conexao.php';
 
-class ControllerFabricante
-{
+class ControllerFabricante{
     private $conexao;
 
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
-
-    public function listarContinentes()
-    {
+    public function listarContinentes(){
         $continentes = array();
         $sql = "SELECT codigoContinente, continente FROM Continente";
         $result = mysqli_query($this->conexao, $sql);
@@ -25,8 +21,7 @@ class ControllerFabricante
         return $continentes;
     }
 
-    function listarPaises($conexao, $codigoContinente)
-    {
+    function listarPaises($conexao, $codigoContinente){
         $paises = array();
         $sql = "select codigoPais, pais from Pais where codigoContinente = {$codigoContinente}";
         $result = mysqli_query($conexao, $sql);
@@ -40,8 +35,7 @@ class ControllerFabricante
 
 
     //READ
-    function listar()
-    {
+    function listar(){
         $fabricantes = array();
         $sql = "SELECT f.codigoFabricante, f.fabricante, p.codigoPais, p.pais, c.codigoContinente, c.continente
             FROM fabricante f
@@ -66,20 +60,15 @@ class ControllerFabricante
         return $fabricantes;
     }
 
-    function criar($fabricante)
-    {
+    function criar($fabricante){
         $nome = mysqli_real_escape_string($this->conexao,    $fabricante->getNome());
         $codigoPais = $fabricante->getCodigoPais();
         $sql = "SELECT * FROM fabricante
             WHERE fabricante = '$nome'
             AND codigoPais = '$codigoPais'";
         $result = mysqli_query($this->conexao, $sql);
-        if (!$result) {
-            return false;
-        }
-        if (mysqli_num_rows($result) > 0) {
-            return false;
-        }
+        if (!$result) {return false;}
+        if (mysqli_num_rows($result) > 0) {return false; }
         $sql = "INSERT INTO fabricante VALUES (NULL, '$nome', '$codigoPais')";
         return mysqli_query($this->conexao, $sql);
     }
@@ -94,20 +83,16 @@ class ControllerFabricante
             where codigoFabricante ={$fabricante->getCodigoFabricante()}";
         $result = mysqli_query($this->conexao, $sql);
         if ($result) {
-            //    header('location:index.php');
         } else {
             echo "";
         }
         return $result;
     }
 
-    //DELETE
     function remover($id)
     {
         $sql = "delete from fabricante where codigoFabricante = {$id}";
         $result = mysqli_query($this->conexao, $sql);
-        // header('location:index.php');
-
         return $result;
     }
 
@@ -144,7 +129,8 @@ class ControllerFabricante
         $result = mysqli_query($this->conexao, $sql);
         if ($result) {
             while ($rs = mysqli_fetch_assoc($result)) {
-                $fabricantes[] = new fabricante($rs["codigoFabricante"], $rs["fabricante"], $rs["codigoPais"], $rs["pais"], $rs["codigoContinente"], $rs["continente"]);
+                $fabricantes[] = new fabricante($rs["codigoFabricante"], $rs["fabricante"], 
+                $rs["codigoPais"], $rs["pais"], $rs["codigoContinente"], $rs["continente"]);
             }
         }
         return $fabricantes;

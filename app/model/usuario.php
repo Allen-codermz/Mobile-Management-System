@@ -1,5 +1,4 @@
 <?php
-
 class usuario
 {
     private $codigoUsuario;
@@ -17,8 +16,8 @@ class usuario
     private $codigoPerfil;
     private $primeiroAcesso;
 
-    public function __construct($codigoUsuario, $nome, $apelido, $username, $email, $estadoCivil, $nomePerfil, $nomeEstadoCivil, $genero, $bilhete, $contacto, $senha, $codigoPerfil, $primeiroAcesso)
-    {
+    public function __construct($codigoUsuario, $nome, $apelido, $username, $email, $estadoCivil,
+    $nomePerfil, $nomeEstadoCivil, $genero, $bilhete, $contacto, $senha, $codigoPerfil, $primeiroAcesso){
         $this->codigoUsuario = $codigoUsuario;
         $this->nome = $nome;
         $this->apelido = $apelido;
@@ -35,156 +34,128 @@ class usuario
         $this->primeiroAcesso = $primeiroAcesso;
     }
 
-    public function getCodigoUsuario()
-    {
+    public function getCodigoUsuario(){
         return $this->codigoUsuario;
     }
 
-    public function setCodigoUsuario($codigoUsuario)
-    {
+    public function setCodigoUsuario($codigoUsuario){
         $this->codigoUsuario = $codigoUsuario;
         return $this;
     }
 
-    public function getNome()
-    {
+    public function getNome(){
         return $this->nome;
     }
 
-    public function setNome($nome)
-    {
+    public function setNome($nome){
         $this->nome = $nome;
         return $this;
     }
 
-    public function getApelido()
-    {
+    public function getApelido(){
         return $this->apelido;
     }
 
-    public function setApelido($apelido)
-    {
+    public function setApelido($apelido){
         $this->apelido = $apelido;
         return $this;
     }
 
-    public function getUsername()
-    {
+    public function getUsername(){
         return $this->username;
     }
 
-    public function setUsername($username)
-    {
+    public function setUsername($username){
         $this->username = $username;
         return $this;
     }
 
-    public function getEmail()
-    {
+    public function getEmail(){
         return $this->email;
     }
 
-    public function setEmail($email)
-    {
+    public function setEmail($email){
         $this->email = $email;
         return $this;
     }
 
-    public function getEstadoCivil()
-    {
+    public function getEstadoCivil(){
         return $this->estadoCivil;
     }
 
-    public function setEstadoCivil($estadoCivil)
-    {
+    public function setEstadoCivil($estadoCivil){
         $this->estadoCivil = $estadoCivil;
         return $this;
     }
 
-    public function getNomePerfil()
-    {
+    public function getNomePerfil(){
         return $this->nomePerfil;
     }
 
-    public function setNomePerfil($nomePerfil)
-    {
+    public function setNomePerfil($nomePerfil){
         $this->nomePerfil = $nomePerfil;
         return $this;
     }
 
-    public function getNomeEstadoCivil()
-    {
+    public function getNomeEstadoCivil(){
         return $this->nomeEstadoCivil;
     }
 
-    public function setNomeEstadoCivil($nomeEstadoCivil)
-    {
+    public function setNomeEstadoCivil($nomeEstadoCivil){
         $this->nomeEstadoCivil = $nomeEstadoCivil;
         return $this;
     }
 
-    public function getGenero()
-    {
+    public function getGenero(){
         return $this->genero;
     }
 
-    public function setGenero($genero)
-    {
+    public function setGenero($genero){
         $this->genero = $genero;
         return $this;
     }
 
-    public function getBilhete()
-    {
+    public function getBilhete(){
         return $this->bilhete;
     }
 
-    public function setBilhete($bilhete)
-    {
+    public function setBilhete($bilhete){
         $this->bilhete = $bilhete;
         return $this;
     }
 
-    public function getContacto()
-    {
+    public function getContacto(){
         return $this->contacto;
     }
 
-    public function setContacto($contacto)
-    {
+    public function setContacto($contacto){
         $this->contacto = $contacto;
         return $this;
     }
 
-    public function getSenha()
-    {
+    public function getSenha(){
         return $this->senha;
     }
 
-    public function setSenha($senha)
-    {
+    public function setSenha($senha){
         $this->senha = $senha;
         return $this;
     }
 
-    public function getCodigoPerfil()
-    {
+    public function getCodigoPerfil(){
         return $this->codigoPerfil;
     }
 
-    public function setCodigoPerfil($codigoPerfil)
-    {
+    public function setCodigoPerfil($codigoPerfil){
         $this->codigoPerfil = $codigoPerfil;
         return $this;
     }
 
-    public function getPrimeiroAcesso()
-    {
+    public function getPrimeiroAcesso(){
         return $this->primeiroAcesso;
     }
 
-    public function setPrimeiroAcesso($primeiroAcesso)
-    {
+    public function setPrimeiroAcesso($primeiroAcesso){
         $this->primeiroAcesso = $primeiroAcesso;
         return $this;
     }

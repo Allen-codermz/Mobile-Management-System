@@ -1,0 +1,28 @@
+/* tema.css — paleta azeitona e creme sobre o Bootstrap 5.3. Carregar depois do bootstrap.min.css */
+:root {
+    --bs-body-bg: #FBF8F0;            --bs-body-bg-rgb: 251, 248, 240;       /* cartões, campos, modais */
+    --bs-tertiary-bg: #EEE7D7;        --bs-tertiary-bg-rgb: 238, 231, 215;   /* fundo da página (bg-body-tertiary) */
+    --bs-body-color: #2B2D1B;         --bs-body-color-rgb: 43, 45, 27;
+    --bs-secondary-color: #76765E;    --bs-secondary-rgb: 118, 118, 94;
+    --bs-border-color: #D9D0BA;
+    --bs-primary: #4F5330;            --bs-primary-rgb: 79, 83, 48;
+    --bs-dark-rgb: 79, 83, 48;                                              /* barra lateral e cartão de destaque */
+    --bs-light-rgb: 227, 218, 195;                                          /* badges, avatares, cabeçalho de tabela */
+    --bs-link-color: #4F5330;         --bs-link-color-rgb: 79, 83, 48;
+    --bs-link-hover-color: #3A3D23;   --bs-link-hover-color-rgb: 58, 61, 35;
+}
+
+/* o Bootstrap fixa estas cores nos componentes; aqui só as ligamos à paleta */
+.btn-primary { --bs-btn-bg: #4F5330; --bs-btn-border-color: #4F5330; --bs-btn-hover-bg: #3A3D23; --bs-btn-hover-border-color: #3A3D23; --bs-btn-active-bg: #3A3D23; --bs-btn-active-border-color: #3A3D23; }
+.btn-outline-primary { --bs-btn-color: #4F5330; --bs-btn-border-color: #4F5330; --bs-btn-hover-bg: #4F5330; --bs-btn-hover-border-color: #4F5330; --bs-btn-active-bg: #4F5330; --bs-btn-active-border-color: #4F5330; }
+.nav-pills { --bs-nav-link-color: #D9DCC0; --bs-nav-link-hover-color: #fff; --bs-nav-pills-link-active-bg: #EEE7D7; --bs-nav-pills-link-active-color: #4F5330; }
+.form-control:focus, .form-select:focus { border-color: #4F5330; box-shadow: 0 0 0 .25rem rgba(79, 83, 48, .25); }
+.form-check-input:checked { background-color: #4F5330; border-color: #4F5330; }
+.table { --bs-table-bg: transparent; }
+.table-light { --bs-table-bg: #E3DAC3; --bs-table-color: #2B2D1B; --bs-table-border-color: #D9D0BA; }
+
+/* única animação própria: nome a "escrever-se" no dashboard */
+.nome-typing { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; border-right: 3px solid #4F5330; width: 0;
+    animation: typing 1.5s steps(20, end) forwards, cursor .7s step-end 80 forwards; }
+@keyframes typing { to { width: max-content; } }
+@keyframes cursor { 50% { border-color: transparent; } }

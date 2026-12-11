@@ -1,15 +1,12 @@
 <?php
 
-class ControllerLog
-{
+class ControllerLog{
     private $conexao;
-    public function __construct($conexao)
-    {
+    public function __construct($conexao){
         $this->conexao = $conexao;
     }
 
-    public function criar($log)
-    {
+    public function criar($log){
         $codigoUsuario = $log->getCodigoUsuario();
         $acao = $log->getAcao();
         $descricao = $log->getDescricao();
@@ -17,8 +14,7 @@ class ControllerLog
         return mysqli_query($this->conexao, $sql);
     }
 
-    public function listar()
-    {
+    public function listar(){
         $sql = "SELECT  logs.codigoLog, logs.codigoUsuario, logs.acao, logs.descricao, logs.dataHora, usuario.nome, usuario.apelido, usuario.username
                 FROM logs
                 LEFT JOIN usuario 
